@@ -1,5 +1,5 @@
 <?php
-// Data Pawukon: siklus (saptawara, pancawara, sadwara), neptu, istilah hari relatif, dan hitungan modulo.
+// Data Pawukon: siklus (saptawara, pancawara, sadwara, wuku), neptu, istilah hari relatif, dan hitungan modulo.
 // Semua indeks siklus berbasis 0 di kode; nomor urut yang tampil kepada pengguna berbasis 1.
 const PW = 'pawukon';
 
@@ -8,6 +8,7 @@ function pwCycles(): array {
         'sapta' => ['name' => 'saptawara', 'item' => 'hari', 'items' => ['Ahad', 'Sĕnin', 'Sĕlasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], 'neptu' => [5, 4, 3, 7, 8, 6, 9]],
         'panca' => ['name' => 'pancawara', 'item' => 'pasaran', 'items' => ['Lĕgi', 'Pahiṅ', 'Pon', 'Wagé', 'Kliwon'], 'neptu' => [5, 9, 7, 4, 8]],
         'sad'   => ['name' => 'sadwara', 'item' => 'paringkelan', 'items' => ['Tuṅlé', 'Aryaṅ', 'Wurukuṅ', 'Paniṅron', 'Uwas', 'Mawulu'], 'neptu' => null],
+        'wuku'  => ['name' => 'wuku', 'item' => 'wuku', 'unit' => 'pekan', 'items' => ['Sintå', 'Landĕp', 'Wukir', 'Kuraṇṭil', 'Tolu', 'Gumbrĕg', 'Warigalit', 'Warigaguṅ', 'Juluṅwaṅi', 'Suṅsaṅ', 'Galuṅan', 'Kuniṅan', 'Laṅkir', 'Måndåsiya', 'Juluṅpujut', 'Pahaṅ', 'Kuruwelut', 'Marakèh', 'Tambir', 'Mĕdaṅkuṅan', 'Maktal', 'Wuyé', 'Manahil', 'Praṅbakat', 'Bålå', 'Wugu', 'Wayaṅ', 'Kulawu', 'Ḍukut', 'Watugunuṅ'], 'neptu' => null],   // 30 wuku x 7 hari = 210 hari
     ];
 }
 function pwCycle(string $k): array { return pwCycles()[$k]; }
@@ -29,4 +30,12 @@ function pwNeptuWeton(array $w): int { return pwCycle('sapta')['neptu'][$w[0]] +
 function pwKamus(): array {
     static $K; if ($K === null) { $K = json_decode((string)file_get_contents(ROOT . '/data/pawukon/kamus.json'), true) ?: []; }
     return $K;
+}
+
+// ---------- wuku ----------
+// Wuku berganti tiap hari Ahad (indeks hari 0) dan berjalan 7 hari: 30 wuku x 7 hari = 210 hari.
+function pwWukuNames(): array { return pwCycle('wuku')['items']; }
+function pwWukuSegments(): array { $o = []; for ($i = 0; $i < 6; $i++) $o[] = [$i * 5, $i * 5 + 4]; return $o; }   // 6 segmen x 5 wuku (indeks inklusif)
+function pwWukuMove(int $h, int $w, int $delta): array {   // [hari baru, wuku baru]; wuku maju satu tiap melewati batas Ahad
+    $x = $h + $delta; return [pwMod($x, 7), pwMod($w + (int)floor($x / 7), 30)];
 }

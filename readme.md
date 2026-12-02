@@ -1,9 +1,9 @@
 # HafidzQuiz
 
-Aplikasi web berbentuk kuis ala Duolingo untuk **menghafal Al-Qur'an**. Responsif (PC dan HP), memakai akun pengguna untuk menyimpan XP dan capaian, dan dirancang agar course lain (hafalan matan manzumah, syair, belajar aksara) bisa ditambahkan nanti. Aplikasi bersifat **multi-kursus**: pengguna dapat mengikuti beberapa kursus sekaligus dan berpindah di antaranya. Saat ini ada tiga kursus: **Tahfidz** (hafalan Al-Qur'an, siap dipelajari), **Pawukon** (kalender Jawa: saptawara, pancawara, weton, sadwara; siap dipelajari), dan **Tuḥfatulaṭfāl** (hafalan matan manzumah, masih berstatus *segera hadir*).
+Aplikasi web berbentuk kuis ala Duolingo untuk **menghafal Al-Qur'an**. Responsif (PC dan HP), memakai akun pengguna untuk menyimpan XP dan capaian, dan dirancang agar course lain (hafalan matan manzumah, syair, belajar aksara) bisa ditambahkan nanti. Aplikasi bersifat **multi-kursus**: pengguna dapat mengikuti beberapa kursus sekaligus dan berpindah di antaranya. Saat ini ada tiga kursus: **Tahfidz** (hafalan Al-Qur'an, siap dipelajari), **Pawukon** (kalender Jawa: saptawara, pancawara, weton, sadwara, wuku; siap dipelajari), dan **Tuḥfatulaṭfāl** (hafalan matan manzumah, masih berstatus *segera hadir*).
 
 > Dokumen ini dan `knowledge.md` diperbarui setiap ada permintaan baru.
-> Terakhir diperbarui: 29 November 2026.
+> Terakhir diperbarui: 2 Desember 2026.
 
 ---
 
@@ -51,7 +51,7 @@ Aplikasi web berbentuk kuis ala Duolingo untuk **menghafal Al-Qur'an**. Responsi
 | Kursus | Id | Status | Isi |
 |---|---|---|---|
 | **Tahfidz** | `tahfidz` | siap | Hafalan Al-Qur'an per thumn (lihat bagian berikutnya sampai Mushaf) |
-| **Pawukon** | `pawukon` | siap | Kalender Jawa: 6 unit, 44 level (lihat [Kursus Pawukon](#kursus-pawukon)). Berkategori `kalender` dan `budaya` |
+| **Pawukon** | `pawukon` | siap | Kalender Jawa: 2 section, 10 unit, 72 level (lihat [Kursus Pawukon](#kursus-pawukon)). Berkategori `kalender` dan `budaya` |
 | **Tuḥfatulaṭfāl** | `tuhfatulatfal` | draft | Hafalan matan manzumah Tuḥfatulaṭfāl. Bisa diikuti, tetapi materi dan format belajarnya belum dibuat (menampilkan halaman "segera hadir"); detail teknisnya menyusul |
 
 **Cara kerja untuk pengguna**
@@ -77,7 +77,7 @@ Aplikasi web berbentuk kuis ala Duolingo untuk **menghafal Al-Qur'an**. Responsi
 
 ## Kursus Pawukon
 
-Belajar kalender Jawa lewat soal pendek. Section 1 ("Hari, Pasaran, dan Paringkelan") berisi 6 unit, 44 level, 176 lesson; section berikutnya akan ditambahkan.
+Belajar kalender Jawa lewat soal pendek. Section 1 ("Hari, Pasaran, dan Paringkelan") berisi 6 unit, 44 level, 176 lesson. Section 2 ("Mengenal Wuku") berisi 4 unit, 28 level, 112 lesson. Section berikutnya akan ditambahkan.
 
 | ID | Unit | Level | Isi |
 |---|---|---|---|
@@ -87,6 +87,20 @@ Belajar kalender Jawa lewat soal pendek. Section 1 ("Hari, Pasaran, dan Paringke
 | 104 | Weton | 10 | Pergeseran pekan (L1–2), hitung gabungan hari+pasaran (L3 sampai 10 hari, L4 sampai 31 hari), neptu hari (L5), neptu pasaran (L6), neptu weton (L7–8), selapan: 35a ± b dengan b ≤ 5 (L9–10) |
 | 105 | Sadwara | 8 | Sama seperti 102 untuk 6 paringkelan (selisih sampai 27 hari) |
 | 106 | Ulasan Section 1 | 4 | Campuran semua unit; **opsional**, tidak menahan unit atau section berikutnya |
+
+**Section 2 "Mengenal Wuku"** (terbuka setelah semua unit inti Section 1 selesai; ulasan tidak diperlukan):
+
+| ID | Unit | Level | Isi |
+|---|---|---|---|
+| 201 | Wuku 1–15 | 8 | Tiga kelompok lima wuku, tiap kelompok dua level (L1/3/5 mengenal nama dan urutan, L2/4/6 menghafal), L7 gabungan 15 wuku, L8 ujian |
+| 202 | Wuku 16–30 | 8 | Sama untuk wuku 16–30; ujian L8 memuat seluruh 30 wuku, termasuk putaran Watugunuṅ ke Sintå |
+| 203 | Menghitung Wuku | 8 | Wuku tetap dalam satu pekan (L1), berganti di Ahad (L2), pekan demi pekan sampai 12 (L3) dan 30 (L4), hari+wuku sampai 17 hari (L5) dan 31 hari (L6), siklus 210 hari = 6 selapan: selisih 210a ± b dengan b ≤ 7 (L7), campuran dan ujian (L8) |
+| 204 | Ulasan Section 2 | 4 | Campuran semua unit; **opsional** |
+
+- **Wuku**: 30 nama, tiap wuku berjalan 7 hari dari Ahad sampai Sabtu dan berganti tiap Ahad; satu siklus 210 hari. Data di `pwCycles()['wuku']`; aturan geser di `pwWukuMove()` (wuku maju satu tiap melewati batas Ahad).
+- **Soal nama dan urutan** memakai generator siklus yang sama dengan Saptawara tetapi dibatasi ke satu *jendela* lima wuku (`win`), sehingga soal, pilihan, dan pengecoh tidak memuat wuku yang belum dipelajari.
+- **Soal hitung wuku**: `wk_dekat`, `wk_pekan`, `wk_hari`, `wk_210`, `wk_fakta` (lihat `gen.php`). Penjelasan jawaban memuat pekan penuh, sisa hari, dan apakah hitungan melewati batas Ahad.
+- Lompat, ujian, chest, dan pengantar mengikuti aturan Section 1.
 
 - **Buka-kunci**: hanya Section 1 dan Unit 101 (Hitung Sisa) terbuka di awal; unit inti (101–105) berurutan menurut penyelesaian; ulasan terbuka setelah semua unit inti selesai; section berikutnya terbuka setelah semua unit inti section sebelumnya selesai. Ditegakkan di server.
 - **Lompat ke sini**: hanya untuk unit inti yang terkunci di section yang sama (bukan unit pertama dan bukan ulasan); siswa yang sudah mahir bisa melewati Hitung Sisa dengan melompat ke Saptawara: 25 soal dari unit yang dilewati, semua benar, satu nyawa, +20 XP, unit yang dilewati ditandai selesai tanpa chest.
@@ -466,7 +480,7 @@ ID unit Tahfidz: `0–479` = thumn · `1001–1060` = Ulasan Hizb (1000 + nomor 
 | `intro_seen` | POST | Tandai pengantar sudah dilihat |
 | `dev_mark`, `dev_reset` | POST | Alat developer (hanya bila `DEV_MODE` = true) |
 
-ID unit Pawukon: nomor section × 100 + nomor unit (`101` Hitung Sisa, `102` Saptawara, `103` Pancawara, `104` Weton, `105` Sadwara, `106` Ulasan Section 1). Aksi platform `profile` kini juga mengembalikan `categories` (total per kategori).
+ID unit Pawukon: nomor section × 100 + nomor unit (`101` Hitung Sisa, `102` Saptawara, `103` Pancawara, `104` Weton, `105` Sadwara, `106` Ulasan Section 1; Section 2: `201` Wuku 1–15, `202` Wuku 16–30, `203` Menghitung Wuku, `204` Ulasan Section 2). Aksi platform `profile` kini juga mengembalikan `categories` (total per kategori).
 
 ---
 
@@ -501,7 +515,7 @@ Pengujian dilakukan otomatis dengan Chromium headless (Playwright) dan skrip API
 
 Multi-kursus diuji dengan database format lama (migrasi tanpa kehilangan data), pendaftaran dan perpindahan kursus (termasuk penolakan 403/404/409), isolasi progres antar kursus, XP per kursus, serta alur belajar lengkap di browser pada layar 1100px (dropdown, katalog, satu lesson sampai layar hasil, profil, Mushaf). Posisi dropdown kursus diuji di lima lebar layar (320–1100px) dan di tema terang maupun gelap.
 
-Pawukon diuji dengan `courses/pawukon/tools/uji_soal.php` (±14.000 soal per putaran; tiap jawaban dihitung ulang dengan simulasi hari demi hari; opsi dan pasangan tidak ganda; tidak ada soal kembar dalam satu sesi), uji API lengkap (buka-kunci berurutan dan ditegakkan di server, level 1 sampai ujian akhir semua unit, ujian <80% gagal, chest 4/7/10 sekali per chest, batas angka soal hari (selisih ≤ 4 siklus + sisa; selapan 35a ± b), tes lompat berhasil dan gagal, unit ulasan, penghitung kategori, migrasi dari database format lama), regresi Tahfidz (dengan ayat tiruan), dan alur browser di layar 390px dan 1100px (daftar, tambah kursus, peta, pengantar, soal, hasil, profil, hint hover dan ketuk).
+Pawukon diuji dengan `courses/pawukon/tools/uji_soal.php` (±23.000 soal per putaran (termasuk uji jendela wuku); tiap jawaban dihitung ulang dengan simulasi hari demi hari; opsi dan pasangan tidak ganda; tidak ada soal kembar dalam satu sesi), uji API lengkap (buka-kunci berurutan dan ditegakkan di server, level 1 sampai ujian akhir semua unit, ujian <80% gagal, chest 4/7/10 sekali per chest, penguncian Section 2 sampai Section 1 selesai, tes lompat di Section 2, batas angka soal hari (selisih ≤ 4 siklus + sisa; selapan 35a ± b), tes lompat berhasil dan gagal, unit ulasan, penghitung kategori, migrasi dari database format lama), regresi Tahfidz (dengan ayat tiruan), dan alur browser di layar 390px dan 1100px (daftar, tambah kursus, peta, pengantar, soal, hasil, profil, hint hover dan ketuk).
 
 Belum diuji: data ayat asli lengkap (114 surah) di dalam aplikasi, seret-lepas di layar sentuh asli, Safari dan Firefox, serta hosting sebenarnya.
 

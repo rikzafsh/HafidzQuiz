@@ -66,9 +66,69 @@ function pwIntroMod(int $lv): ?array {
     }
     return null;
 }
+
+function pwWukuTable(int $from, int $to): array {   // nomor 1-30; $from dan $to inklusif
+    $Wk = pwWukuNames(); $rows = []; for ($i = $from; $i <= $to; $i++) $rows[] = [(string)$i, $Wk[$i - 1]]; return ['head' => ['No', 'Wuku'], 'rows' => $rows];
+}
+function pwIntroWuku(string $kind, int $lv): ?array {
+    $Wk = pwWukuNames(); $H = pwCycle('sapta')['items']; $P = pwCycle('panca')['items']; $b = $kind === 'wuku2' ? 15 : 0;
+    if ($kind === 'wuku1' || $kind === 'wuku2') {
+        if ($lv === 7) {
+            $blocks = [['p' => 'Gabungkan ketiga kelompok. Ucapkan per kelompok lima, lalu sambungkan:'], ['table' => pwWukuTable($b + 1, $b + 15)]];
+            if ($kind === 'wuku2') $blocks[] = ['p' => 'Setelah Watugunuṅ (ke-30) wuku kembali ke Sintå (ke-1), sehingga satu siklus [[pawukon]] berputar terus. Ujian akhir unit ini memuat seluruh 30 wuku.'];
+            return ['title' => 'Menggabungkan 15 wuku', 'blocks' => $blocks];
+        }
+        $s0 = $b + 5 * intdiv($lv - 1, 2); $first = $s0 + 1; $last = $s0 + 5;
+        $blocks = [];
+        if ($kind === 'wuku1' && $lv === 1) $blocks[] = ['p' => '[[Wuku]] adalah siklus 30 nama yang berjalan per pekan. Satu wuku berlangsung 7 hari, dari Ahad sampai Sabtu, lalu berganti pada hari Ahad berikutnya. Satu putaran 30 wuku = 30 × 7 = 210 hari, disebut [[pawukon]].'];
+        elseif ($s0 > 0) $blocks[] = ['p' => sprintf('Kelompok ini melanjutkan kelompok sebelumnya: setelah %s (ke-%d) datang %s (ke-%d).', $Wk[$s0 - 1], $s0, $Wk[$s0], $s0 + 1)];
+        $blocks[] = ['table' => pwWukuTable($first, $last)];
+        $blocks[] = ['p' => sprintf('Kita pelajari lima wuku sekaligus, yaitu wuku ke-%d sampai ke-%d. Level pertama mengenalkan nama dan urutan, level kedua melatih menghafalnya.', $first, $last)];
+        return ['title' => $kind === 'wuku1' && $lv === 1 ? 'Mengenal wuku' : sprintf('Wuku ke-%d sampai %d', $first, $last), 'blocks' => $blocks];
+    }
+    if ($kind === 'hwuku') switch ($lv) {
+    case 1:
+        $rows = []; for ($i = 0; $i <= 7; $i++) { [$hh, $ww] = pwWukuMove(0, 4, $i); $rows[] = [$H[$hh] . ($i === 7 ? ' (pekan berikutnya)' : ''), $Wk[$ww]]; }
+        [$h1, $w1] = pwWukuMove(3, 4, 2); [$h2, $w2] = pwWukuMove(3, 4, 4);
+        return ['title' => 'Wuku dalam satu pekan', 'blocks' => [
+            ['p' => '[[Wuku]] berganti setiap hari Ahad dan berjalan sampai Sabtu. Jadi semua hari dalam satu pekan memiliki wuku yang sama.'],
+            ['table' => ['head' => ['Hari', 'Wuku'], 'rows' => $rows]],
+            ['ex' => sprintf('Contoh: hari ini Rabu wuku %s. Lusa %s, masih wuku %s. [[Tubin]] (H+4) jatuh pada %s, wuku berganti menjadi %s.', $Wk[4], $H[$h1], $Wk[$w1], $H[$h2], $Wk[$w2])],
+            ['p' => 'Batas pergantian ada di antara Sabtu dan Ahad. Bila hitungan melewati batas itu, wuku maju satu (ke depan) atau mundur satu (ke belakang).']]];
+    case 3:
+        return ['title' => 'Pekan demi pekan', 'blocks' => [
+            ['p' => 'Satu [[pekan]] ke depan menggeser wuku satu langkah, jadi n pekan menggeser n langkah.'],
+            ['ol' => ['Ubah wuku menjadi nomornya (Sintå = 1 sampai Watugunuṅ = 30).', 'Tambah n untuk ke depan, kurangi n untuk ke belakang.', 'Bila hasilnya lebih dari 30, kurangi 30. Bila kurang dari 1, tambah 30.']],
+            ['ex' => sprintf('%s (ke-18), 17 pekan lagi: 18 + 17 = 35, dikurangi 30 = 5, yaitu %s.', $Wk[17], $Wk[4])],
+            ['ex' => sprintf('%s (ke-2), 5 pekan yang lalu: 2 − 5 = −3, ditambah 30 = 27, yaitu %s.', $Wk[1], $Wk[26])],
+            ['p' => '30 pekan adalah satu siklus penuh: wuku kembali ke wuku yang sama.']]];
+    case 5:
+        return ['title' => 'Hari dan wuku bersama', 'blocks' => [
+            ['p' => 'Untuk selisih hari yang lebih besar, pisahkan menjadi pekan penuh dan sisa hari.'],
+            ['ol' => ['Tulis selisih sebagai 7 × a ± b (seperti latihan mod 7).', 'a pekan penuh menggeser wuku sebanyak a; harinya tetap.', 'Geser b hari. Bila melewati batas Ahad, wuku bergeser satu lagi (maju bila ke depan, mundur bila ke belakang).']],
+            ['ex' => sprintf('Hari ini %s wuku %s, 10 hari lagi. %s', $H[5], $Wk[2], pwWukuWhy(5, 2, 10))],
+            ['ex' => sprintf('Hari ini %s wuku %s, 19 hari yang lalu. %s', $H[1], $Wk[18], pwWukuWhy(1, 18, -19))]]];
+    case 7:
+        $w0 = [3, 2]; $ans = pwWetonShift($w0, 212); [, $w2] = pwWukuMove(3, 4, 212);
+        return ['title' => 'Siklus 210 hari', 'blocks' => [
+            ['p' => '30 wuku × 7 hari = 210 hari. Karena 210 = 35 × 6, siklus ini sama dengan 6 [[selapan]]. Jadi setelah 210 hari, hari, pasaran, dan wuku kembali sama.'],
+            ['ol' => ['Tulis selisih sebagai 210 × a ± b.', 'Buang 210 × a, karena tidak mengubah apa pun.', 'Geser b hari: hari dan pasaran seperti biasa, wuku seperti pada level sebelumnya.']],
+            ['ex' => sprintf('Hari ini %s wuku %s, 212 hari lagi. 212 = 210 + 2, jadi tinggal maju 2 hari. Weton jadi %s. %s', pwWetonName($w0), $Wk[4], pwWetonName($ans), pwWukuWhy(3, 4, 2)) . ''],
+            ['p' => 'Hasil akhirnya: ' . pwWetonName($ans) . ', wuku ' . $Wk[$w2] . '.']]];
+    }
+    if ($kind === 'ulasan2' && $lv === 1) {
+        $rows = []; for ($i = 0; $i < 15; $i++) $rows[] = [(string)($i + 1), $Wk[$i], (string)($i + 16), $Wk[$i + 15]];
+        return ['title' => 'Ringkasan Section 2', 'blocks' => [
+            ['p' => 'Ulasan ini opsional dan tidak menahan unit lain.'],
+            ['ul' => ['30 [[wuku]] × 7 hari = 210 hari ([[pawukon]]) = 6 [[selapan]].', 'Wuku berganti tiap hari Ahad; satu pekan ke depan = wuku maju satu.', 'Selisih hari: 7 × a ± b. Pekan penuh menggeser wuku; sisa hari yang melewati batas Ahad menggeser satu lagi.', 'Selisih 210 × a ± b: hanya sisa b yang dihitung.']],
+            ['table' => ['head' => ['No', 'Wuku', 'No', 'Wuku'], 'rows' => $rows]]]];
+    }
+    return null;
+}
 function pwIntro(int $unit, int $lv): ?array {
     $m = pwUnitMeta($unit); $kind = $m['kind']; if (!in_array($lv, pwIntroLevels($kind), true)) return null; $S = pwCycle('sapta'); $P = pwCycle('panca');
     if ($kind === 'mod') return pwIntroMod($lv);
+    if (in_array($kind, ['wuku1', 'wuku2', 'hwuku', 'ulasan2'], true)) return pwIntroWuku($kind, $lv);
     if (in_array($kind, ['sapta', 'panca', 'sad'], true)) return pwIntroCycle($kind, $lv) ?: null;
     if ($kind === 'weton') switch ($lv) {
     case 1:

@@ -3,7 +3,7 @@
 Catatan semua informasi, pengetahuan, kebutuhan, dan keputusan yang diberikan pengguna selama pengembangan HafidzQuiz. Dipakai sebagai ingatan proyek: siapa pun (atau sesi berikutnya) yang melanjutkan pengembangan bisa memahami *mengapa* aplikasi dibuat begini.
 
 > **Aturan pemeliharaan:** setiap kali pengguna meminta sesuatu, dokumen ini dan `README.md` diperbarui (permintaan baru dicatat di bagian 11, informasi baru masuk ke bagian yang sesuai, pertanyaan yang terjawab dipindahkan dari bagian 9).
-> Terakhir diperbarui: 29 November 2026 (setelah permintaan P25).
+> Terakhir diperbarui: 2 Desember 2026 (setelah permintaan P27).
 
 **Cara membaca:** bagian 1–7 adalah sumber kebenaran dari pengguna. Bagian 8 berisi asumsi Claude yang **belum dikonfirmasi** dan boleh diubah kapan saja. Rujukan `[P#]` mengarah ke riwayat permintaan di bagian 11.
 
@@ -141,12 +141,14 @@ Contoh kata mirip yang sulit dibedakan, untuk soal level akhir [P10]:
 - Ditambahkan course baru **"Tuḥfatulaṭfāl"** untuk hafalan matan manzumah Tuḥfatulaṭfāl; **detail teknisnya akan diberikan pengguna nanti** (sementara hanya kerangka).
 - Boleh **merestrukturisasi direktori proyek** agar pengembangan ke depan mudah (pengguna meminta daftar berkas yang berubah dan struktur direktorinya).
 
-### 4.11 Kursus Pawukon [P21–P25]
+### 4.11 Kursus Pawukon [P21–P27]
 Kursus baru **Pawukon** (kalender Jawa). Semua poin di bawah berasal dari pengguna.
 - **Section 1 "Hari, Pasaran, dan Paringkelan"**: Unit 1 Hitung Sisa (modulo; ditambahkan di P25), Unit 2 Saptawara, Unit 3 Pancawara, Unit 4 Weton, Unit 5 Sadwara; section lain menyusul. Tiap level 4 lesson; ada ujian akhir level, chest, dan lompat ke sini; unit terbuka berurutan; ada ulasan (opsional, tidak menahan unit berikutnya). Hanya section dan unit pertama terbuka di awal. Lompat hanya di dalam satu section.
 - **Data**: saptawara Ahad, Sĕnin, Sĕlasa, Rabu, Kamis, Jumat, Sabtu (neptu 5, 4, 3, 7, 8, 6, 9); pancawara Lĕgi, Pahiṅ, Pon, Wagé, Kliwon (neptu 5, 9, 7, 4, 8); sadwara/paringkelan Tuṅlé, Aryaṅ, Wurukuṅ, Paniṅron, Uwas, Mawulu. Nama ditulis berawalan kapital.
 - **Isi tiap unit siklus**: level 1–2 mengenal nama dan urutan (jumlah, setelah, sebelum, menjodohkan), 3–4 menghafal urutan (nama ke-n, menjodohkan nama-urutan), 5–6 hitung H-7 sampai H+7, 7–8 hitung jauh dengan membuang kelipatan siklus lalu menggeser sisanya (termasuk soal tanggal). Weton: level 1–2 pasaran bergeser dua tiap pekan, 3–4 hitung gabungan hari+pasaran, 5 neptu saptawara, 6 neptu pancawara, 7–8 neptu hari+pasaran, 9–10 selapan (mod 35; ditambahkan atas persetujuan pengguna, termasuk "pekan lalu").
 - **Unit Hitung Sisa [P25]**: pengguna meminta soal mod diberi pengantar dan level sendiri, seperti soal matematika ("7 × 4 = …", "15 bagi 7 sisanya …"), dan menjadi **unit pertama**; nomor unit disusun ulang (101 Hitung Sisa, 102 Saptawara, 103 Pancawara, 104 Weton, 105 Sadwara, 106 Ulasan). Soal mod pada kalender harus bisa dihitung di kepala: pengguna mengusulkan x mod n dengan x = 7a ± b, a < 5, b < 4. Usulan Claude yang disetujui: 6 level (kelipatan; bagi dan sisa; mod 7; mod 5; mod 6; campuran), b sampai n/2 (7: 3, 5: 2, 6: 3), selapan 35a ± b (a ≤ 3, b ≤ 5), pengantar mod di unit siklus dipendekkan menjadi "buang kelipatan, geser sisanya", dan penjelasan jawaban memakai cara yang sama.
+- **Ejaan nama [P26]**: Senin dan Selasa ditulis Sĕnin dan Sĕlasa; Legi, Pahing, Wage menjadi Lĕgi, Pahiṅ, Wagé; Tungle, Aryang, Wurukung, Paningron menjadi Tuṅlé, Aryaṅ, Wurukuṅ, Paniṅron. Kapital di awal, nama lain tetap.
+- **Section 2 "Mengenal Wuku" [P27]**: wuku berjalan tujuh hari dari Ahad sampai Sabtu, 30 wuku = 210 hari. Nama (kapital di awal): Sintå, Landĕp, Wukir, Kuraṇṭil, Tolu, Gumbrĕg, Warigalit, Warigaguṅ, Juluṅwaṅi, Suṅsaṅ, Galuṅan, Kuniṅan, Laṅkir, Måndåsiya, Juluṅpujut, Pahaṅ, Kuruwelut, Marakèh, Tambir, Mĕdaṅkuṅan, Maktal, Wuyé, Manahil, Praṅbakat, Bålå, Wugu, Wayaṅ, Kulawu, Ḍukut, Watugunuṅ. Usulan pengguna: Unit 1 wuku 1–15, Unit 2 wuku 16–30, tiap dua level membahas lima wuku, format soal seperti saptawara. Usulan Claude yang disetujui: Unit 3 "Menghitung Wuku" (wuku dalam satu pekan, berganti di Ahad, pekan demi pekan, hari+wuku 7a ± b, siklus 210 hari = 6 selapan) dan Unit 4 ulasan opsional. Pengguna: Section 2 bisa dikerjakan jika Section 1 selesai semua (diartikan: semua unit inti; ulasan opsional tidak menahan).
 - **Istilah hari relatif** (hanya ini, tanpa istilah Jawa): H-2 selumbari, H-1 kemarin, H hari ini/hari-H, H+1 besok/esok, H+2 lusa/besok lusa, H+3 tulat, H+4 tubin. Istilah diberi hint (garis bawah putus-putus, penjelasan saat disorot) seperti Duolingo, ditambah kartu referensi.
 - **Pengantar**: tampil sekali per level dengan tombol "Lihat lagi"; tutorial modulo (sendiri-sendiri untuk mod 7, 5, 6), pekan/pasaran, neptu, selapan. Soal dan pengecoh tidak boleh bernilai ganda. Hitungan selalu dari hari ini kecuali disebut lain.
 - **Chest**: tambahan untuk unit dengan lebih dari 8 level (aturan Claude: level 4, 7, 10, ...). **Ujian**: sama dengan Tahfidz.
@@ -242,6 +244,9 @@ Semua ini dapat diubah. Daftar ini membantu agar angka-angka "ajaib" di kode tid
 | Pawukon: kategori kursus lain | Tahfidz dan Tuḥfatulaṭfāl diberi `categories` = `["keagamaan"]` (sementara; tidak memengaruhi tiga pencapaian baru) [P24] |
 | Pawukon: batas angka soal hari | Selisih jauh: kelipatan siklus × a (a ≤ 4; L7 a ≤ 3) + sisa sampai n/2, jadi maksimum 31 (7), 22 (5), 27 (6); tanggal a ≤ 3; weton jauh sampai 31; selapan 35a ± b; jarak selapan sampai 21 hari [P25] |
 | Pawukon: cara menjelaskan jawaban | "Buang kelipatan siklus, geser sisanya" dengan daftar nama yang dilewati; tidak lagi rumus (nomor − 1 + d) mod n + 1 [P25] |
+| Pawukon: unit Section 2 | 201, 202 (8 level), 203 (8 level), 204 ulasan (4 level); pengantar di level 1, 3, 5, 7; chest setelah level 4 dan 7; ujian 15 soal [P27] |
+| Pawukon: batas angka wuku | Pekan sampai 30; hari+wuku 8 sampai 31 hari (7a ± b); siklus 210a ± b dengan a ≤ 2 dan b ≤ 7 [P27] |
+| Pawukon: pengecoh wuku | Pada level 1-6 unit 201/202 pengecoh hanya dari lima wuku yang sedang dipelajari; ujian 202 memakai seluruh 30 wuku [P27] |
 | Pawukon: ikon dan warna | Ikon `calendar` (baru), warna oranye `#e8590c`, urutan katalog ke-3 [P24] |
 | Penegakan buka-kunci | Pawukon menolak (403) unit dan level terkunci di server bila `DEV_MODE` mati; Tahfidz belum (hanya di klien) [P24] |
 | Persyaratan | PHP 8.1+ (diuji 8.3), `pdo_sqlite`, `mbstring`; `zip` hanya untuk konverter xlsx |
@@ -341,6 +346,8 @@ Paket npm `quran-meta` (daftar rub dan halaman mushaf Hafs) dan data hizb dari Q
 | P23 | Kategori kursus untuk pencapaian; chest untuk unit >8 level; aturan ujian sama; ulasan opsional; lompat hanya dalam satu section; menyetujui definisi dan ambang pencapaian | Spesifikasi dibuat sebagai dokumen (artifact) |
 | P24 | "Sekarang coba mulai implementasi ke proyeknya" | Kursus Pawukon diimplementasikan (lihat README "Kursus Pawukon"); perubahan platform: `categories`, `enrollments.questions`, pencapaian lintas kursus, hint `[[istilah]]`, ikon kalender |
 | P25 | Soal mod diberi pengantar dan level sendiri (seperti soal matematika); soal mod pada hari dibuat mudah dihitung di kepala (x = 7a ± b, a < 5, b < 4); menjawab "jadikan unit pertama saja" | Unit Hitung Sisa (6 level) ditambahkan sebagai unit pertama, nomor unit disusun ulang, soal hari dibatasi, penjelasan jawaban dan pengantar siklus diganti |
+| P26 | Ubah ejaan: sĕnin, sĕlasa, lĕgi, pahiṅ, wagé, tuṅlé, aryaṅ, wurukuṅ, paniṅron; kapital di awal, lainnya tetap | Ejaan diganti di data, soal, kamus, dan dokumen |
+| P27 | Rancang dan implementasikan Section 2 "Mengenal Wuku" (30 wuku, dua unit nama, 5 wuku per dua level); setuju Unit 3 dan 4; Section 2 terbuka bila Section 1 selesai; minta commit message tiap perubahan | Section 2 diimplementasikan (lihat README); Claude memberi commit message |
 
 ---
 

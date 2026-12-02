@@ -16,5 +16,7 @@
   "mod": "Sisa pembagian. Contoh: 17 mod 7 = 3.",
   "neptu": "Nilai angka sebuah hari atau pasaran, dipakai dalam perhitungan weton.",
   "weton": "Gabungan hari (saptawara) dan pasaran (pancawara), mis. Rabu Kliwon.",
-  "selapan": "Siklus 35 hari; weton yang sama berulang setiap 35 hari (7 x 5)."
+  "selapan": "Siklus 35 hari; weton yang sama berulang setiap 35 hari (7 x 5).",
+  "wuku": "Siklus 30 nama yang berjalan per pekan. Satu wuku berlangsung 7 hari, dari Ahad sampai Sabtu, lalu berganti pada Ahad berikutnya.",
+  "pawukon": "Siklus penuh 30 wuku, yaitu 30 × 7 = 210 hari."
 }

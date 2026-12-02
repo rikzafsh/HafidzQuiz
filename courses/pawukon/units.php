@@ -1,10 +1,11 @@
 <?php
 // Struktur belajar Pawukon: section, unit, level, lesson, buka-kunci, chest, tes lompat, dan penerapan hasil sesi (XP, bintang, progres).
-// ID unit = nomor section x 100 + nomor unit: 101 Hitung Sisa (modulo), 102 Saptawara, 103 Pancawara, 104 Weton, 105 Sadwara (unit inti), 106 Ulasan Section 1 (opsional).
+// ID unit = nomor section x 100 + nomor unit. Section 1: 101 Hitung Sisa (modulo), 102 Saptawara, 103 Pancawara, 104 Weton, 105 Sadwara (unit inti), 106 Ulasan (opsional).
+// Section 2: 201 Wuku 1-15, 202 Wuku 16-30, 203 Menghitung Wuku (unit inti), 204 Ulasan (opsional). Section 2 terbuka setelah semua unit inti Section 1 selesai.
 // Kunci progres (tabel progress, kolom node): V{level}.{lesson} lesson selesai | C{level} chest terbuka (dirham di kolom stars) | JUMP unit dilompati | I{level} pengantar sudah dilihat.
 function pwProgress($uid): array { return courseProgress((int)$uid, PW); }
 
-function pwSections(): array { return [1 => ['name' => 'Hari, Pasaran, dan Paringkelan']]; }
+function pwSections(): array { return [1 => ['name' => 'Hari, Pasaran, dan Paringkelan'], 2 => ['name' => 'Mengenal Wuku']]; }
 function pwUnits(): array {
     return [
         101 => ['kind' => 'mod', 'name' => 'Hitung Sisa', 'levels' => 6, 'sub' => 'Kelipatan, pembagian, dan mod'],
@@ -13,11 +14,15 @@ function pwUnits(): array {
         104 => ['kind' => 'weton', 'name' => 'Weton', 'levels' => 10, 'sub' => 'Hari dan pasaran, neptu, selapan'],
         105 => ['kind' => 'sad', 'name' => 'Sadwara', 'levels' => 8, 'sub' => '6 paringkelan: Tuṅlé sampai Mawulu'],
         106 => ['kind' => 'ulasan', 'name' => 'Ulasan Section 1', 'levels' => 4, 'sub' => 'Opsional: campuran semua unit'],
+        201 => ['kind' => 'wuku1', 'name' => 'Wuku 1–15', 'levels' => 8, 'sub' => 'Sintå sampai Juluṅpujut'],
+        202 => ['kind' => 'wuku2', 'name' => 'Wuku 16–30', 'levels' => 8, 'sub' => 'Pahaṅ sampai Watugunuṅ'],
+        203 => ['kind' => 'hwuku', 'name' => 'Menghitung Wuku', 'levels' => 8, 'sub' => 'Pekan, hari, dan siklus 210 hari'],
+        204 => ['kind' => 'ulasan2', 'name' => 'Ulasan Section 2', 'levels' => 4, 'sub' => 'Opsional: campuran semua unit'],
     ];
 }
 function pwUnitMeta(int $u): array {
     $U = pwUnits(); if (!isset($U[$u])) throw new InvalidArgumentException("Unit tidak dikenal: $u");
-    return $U[$u] + ['id' => $u, 'section' => intdiv($u, 100), 'exam' => $U[$u]['levels'], 'core' => $U[$u]['kind'] !== 'ulasan'];
+    return $U[$u] + ['id' => $u, 'section' => intdiv($u, 100), 'exam' => $U[$u]['levels'], 'core' => !str_starts_with($U[$u]['kind'], 'ulasan')];
 }
 function pwCoreUnits(int $section): array { return array_values(array_filter(array_keys(pwUnits()), fn($u) => intdiv($u, 100) === $section && pwUnitMeta($u)['core'])); }
 function pwLevelInfo(string $kind, int $lv): array {   // [judul, penjelasan]
@@ -34,9 +39,19 @@ function pwLevelInfo(string $kind, int $lv): array {   // [judul, penjelasan]
         9 => ['Selapan', 'Weton berulang tiap 35 hari; kelipatan 35 dibuang.'], 10 => ['Selapan (mahir)', 'Sampai tiga selapan, ke belakang, dan jarak antar weton.']];
     $ul = [1 => ['Ulasan nama dan urutan', 'Campuran semua unit.'], 2 => ['Ulasan hitung dekat dan pekan', 'Campuran semua unit.'],
         3 => ['Ulasan mod dan neptu', 'Campuran semua unit.'], 4 => ['Ulasan akhir', 'Seluruh materi section ini.']];
-    return ($kind === 'weton' ? $wet : ($kind === 'ulasan' ? $ul : ($kind === 'mod' ? $mod : $cyc)))[$lv];
+    $wk = [1 => ['Mengenal 5 wuku', 'Lima wuku pertama: nama, urutan, serta yang setelah dan sebelumnya.'], 2 => ['Menghafal 5 wuku', 'Nama ke-n, nomor urut, dan menjodohkan.'],
+        3 => ['Mengenal 5 wuku berikutnya', 'Lima wuku kedua: nama, urutan, setelah dan sebelum.'], 4 => ['Menghafal 5 wuku berikutnya', 'Nama ke-n, nomor urut, dan menjodohkan.'],
+        5 => ['Mengenal 5 wuku terakhir', 'Lima wuku ketiga: nama, urutan, setelah dan sebelum.'], 6 => ['Menghafal 5 wuku terakhir', 'Nama ke-n, nomor urut, dan menjodohkan.'],
+        7 => ['Lima belas wuku', 'Ketiga kelompok digabung.'], 8 => ['Ujian lima belas wuku', 'Seluruh wuku unit ini; ujian akhir unit.']];
+    $hw = [1 => ['Wuku dalam satu pekan', 'Wuku tetap dari Ahad sampai Sabtu.'], 2 => ['Wuku berganti di Ahad', 'Hitung dekat yang melewati hari Ahad.'],
+        3 => ['Pekan demi pekan', 'Sampai 12 pekan ke depan dan ke belakang.'], 4 => ['Pekan jauh', 'Sampai 30 pekan; kurangi atau tambah 30.'],
+        5 => ['Hari dan wuku', 'Selisih sampai 17 hari: pekan penuh dan sisa hari.'], 6 => ['Hari dan wuku (lanjut)', 'Selisih sampai 31 hari, ke depan dan ke belakang.'],
+        7 => ['Siklus 210 hari', 'Hari, pasaran, dan wuku kembali sama tiap 210 hari.'], 8 => ['Campuran wuku', 'Semua jenis hitungan; ujian akhir unit.']];
+    $ul2 = [1 => ['Ulasan nama wuku', 'Seluruh 30 wuku.'], 2 => ['Ulasan wuku dan pekan', 'Hitung dekat dan pekan demi pekan.'], 3 => ['Ulasan pekan jauh dan hari', 'Pekan jauh serta hari dan wuku.'], 4 => ['Ulasan akhir', 'Seluruh materi section ini.']];
+    $T = ['weton' => $wet, 'ulasan' => $ul, 'mod' => $mod, 'wuku1' => $wk, 'wuku2' => $wk, 'hwuku' => $hw, 'ulasan2' => $ul2];
+    return ($T[$kind] ?? $cyc)[$lv];
 }
-function pwIntroLevels(string $kind): array { return $kind === 'weton' ? [1, 3, 5, 6, 7, 9] : ($kind === 'ulasan' ? [1] : ($kind === 'mod' ? [1, 2, 3, 4, 5] : [1, 3, 5, 7])); }
+function pwIntroLevels(string $kind): array { return $kind === 'weton' ? [1, 3, 5, 6, 7, 9] : (in_array($kind, ['ulasan', 'ulasan2'], true) ? [1] : ($kind === 'mod' ? [1, 2, 3, 4, 5] : [1, 3, 5, 7])); }
 function pwChestLevels(array $m): array { $o = []; if ($m['core']) for ($l = 4; $l <= $m['levels']; $l += 3) $o[] = $l; return $o; }   // setelah level 4, 7, 10, ... selama levelnya ada
 
 // ----- buka-kunci -----

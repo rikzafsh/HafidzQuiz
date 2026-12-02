@@ -1,7 +1,7 @@
 'use strict';
 // Modul course Pawukon (kalender Jawa): peta belajar bersection, layar pengantar, dan hint istilah. Sesi kuis memakai quiz.js.
 // Memakai pembantu peta dari courses/tahfidz.js (nodeSvg, chestSvg) yang dimuat dalam halaman yang sama.
-const PW_CLS = { mod: 2, sapta: 1, panca: 4, weton: 6, sad: 8, ulasan: 10 };   // warna unit: kelas .uN di app.css
+const PW_CLS = { mod: 2, sapta: 1, panca: 4, weton: 6, sad: 8, ulasan: 10, wuku1: 5, wuku2: 7, hwuku: 3, ulasan2: 10 };   // warna unit: kelas .uN di app.css
 
 // ---------- Layar pengantar: tampil sekali per level; tombol "Lihat lagi" di popup membukanya kembali ----------
 async function pwIntroView(u, n, onDone, replay = false) {
@@ -102,6 +102,6 @@ Courses.pawukon = {
   nav: [['learn', 'Belajar', 'home', () => pwHome()]],
   home: () => pwHome(),
   glossary: null,   // diisi dari api glossary saat peta dibuka; dipakai hintify untuk [[istilah]]
-  statCards: (s, card) => [card('check', `${s.unitDone ?? 0}/${s.unitTotal ?? 5}`, 'Unit Pawukon selesai'), card('target', `${s.levelDone ?? 0}/${s.levelTotal ?? 38}`, 'Level Pawukon selesai')],
-  summary: s => `${s.unitDone ?? 0}/${s.unitTotal ?? 5} unit selesai`,
+  statCards: (s, card) => [card('check', `${s.unitDone ?? 0}/${s.unitTotal ?? 10}`, 'Unit Pawukon selesai'), card('target', `${s.levelDone ?? 0}/${s.levelTotal ?? 72}`, 'Level Pawukon selesai')],
+  summary: s => `${s.unitDone ?? 0}/${s.unitTotal ?? 10} unit selesai`,
 };
