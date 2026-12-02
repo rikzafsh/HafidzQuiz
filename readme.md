@@ -1,16 +1,16 @@
 # HafidzQuiz
 
-Aplikasi web berbentuk kuis ala Duolingo untuk **menghafal Al-Qur'an**. Responsif (PC dan HP), memakai akun pengguna untuk menyimpan XP dan capaian, dan dirancang agar course lain (hafalan matan manzumah, syair, belajar aksara) bisa ditambahkan nanti. Aplikasi bersifat **multi-kursus**: pengguna dapat mengikuti beberapa kursus sekaligus dan berpindah di antaranya. Saat ini ada dua kursus: **Tahfidz** (hafalan Al-Qur'an, siap dipelajari) dan **Tuḥfatulaṭfāl** (hafalan matan manzumah, masih berstatus *segera hadir*).
+Aplikasi web berbentuk kuis ala Duolingo untuk **menghafal Al-Qur'an**. Responsif (PC dan HP), memakai akun pengguna untuk menyimpan XP dan capaian, dan dirancang agar course lain (hafalan matan manzumah, syair, belajar aksara) bisa ditambahkan nanti. Aplikasi bersifat **multi-kursus**: pengguna dapat mengikuti beberapa kursus sekaligus dan berpindah di antaranya. Saat ini ada tiga kursus: **Tahfidz** (hafalan Al-Qur'an, siap dipelajari), **Pawukon** (kalender Jawa: saptawara, pancawara, weton, sadwara; siap dipelajari), dan **Tuḥfatulaṭfāl** (hafalan matan manzumah, masih berstatus *segera hadir*).
 
 > Dokumen ini dan `knowledge.md` diperbarui setiap ada permintaan baru.
-> Terakhir diperbarui: 25 November 2026.
+> Terakhir diperbarui: 29 November 2026.
 
 ---
 
 ## Daftar isi
 
 1. [Fitur](#fitur)
-2. [Kursus (multi-course)](#kursus-multi-course)
+2. [Kursus (multi-course)](#kursus-multi-course) — termasuk [Pawukon](#kursus-pawukon) dan pencapaian lintas kursus
 3. [Struktur belajar](#struktur-belajar) — kursus Tahfidz
 4. [Jenis soal](#jenis-soal)
 5. [Hadiah, nyawa, dan aturan skor](#hadiah-nyawa-dan-aturan-skor)
@@ -51,6 +51,7 @@ Aplikasi web berbentuk kuis ala Duolingo untuk **menghafal Al-Qur'an**. Responsi
 | Kursus | Id | Status | Isi |
 |---|---|---|---|
 | **Tahfidz** | `tahfidz` | siap | Hafalan Al-Qur'an per thumn (lihat bagian berikutnya sampai Mushaf) |
+| **Pawukon** | `pawukon` | siap | Kalender Jawa: 6 unit, 44 level (lihat [Kursus Pawukon](#kursus-pawukon)). Berkategori `kalender` dan `budaya` |
 | **Tuḥfatulaṭfāl** | `tuhfatulatfal` | draft | Hafalan matan manzumah Tuḥfatulaṭfāl. Bisa diikuti, tetapi materi dan format belajarnya belum dibuat (menampilkan halaman "segera hadir"); detail teknisnya menyusul |
 
 **Cara kerja untuk pengguna**
@@ -66,10 +67,35 @@ Aplikasi web berbentuk kuis ala Duolingo untuk **menghafal Al-Qur'an**. Responsi
 | Data | Cakupan |
 |---|---|
 | XP | Global (`users.xp`, dasar pencapaian "Penuntut Ilmu") **dan** per kursus (`enrollments.xp`, tampil di tombol kursus) |
+| Soal selesai | Per kursus (`enrollments.questions`); dijumlahkan per kategori untuk pencapaian "Penghitung Waktu" |
 | Streak, dirham, rekor streak, total dirham | Global (lintas kursus) |
 | Progres, sesi kuis, masukan pengguna | Per kursus |
 
 **Untuk pengembang**: course baru ditambahkan tanpa mengubah kode platform. Panduan langkah demi langkah ada di [`courses/README.md`](courses/README.md). Panduan itu **mandiri**: berisi kontrak soal, hook `finish`, fungsi bantu PHP/JS, contoh lengkap yang sudah diuji, dan templat perintah, sehingga setiap course dapat dibuat di percakapan terpisah hanya dengan mengunggah berkas itu (menguji tetap perlu proyeknya).
+
+---
+
+## Kursus Pawukon
+
+Belajar kalender Jawa lewat soal pendek. Section 1 ("Hari, Pasaran, dan Paringkelan") berisi 6 unit, 44 level, 176 lesson; section berikutnya akan ditambahkan.
+
+| ID | Unit | Level | Isi |
+|---|---|---|---|
+| 101 | Hitung Sisa | 6 | Kelipatan 5, 6, 7 (L1), bagi dan sisa (L2), mod 7 (L3), mod 5 (L4), mod 6 (L5), campuran (L6). Soal mod berbentuk x = n·a ± b (a ≤ 4, b ≤ n/2) agar bisa dihitung di kepala |
+| 102 | Saptawara | 8 | Nama dan urutan (L1–4), hitung H-7 sampai H+7 (L5–6), hitung jauh: buang kelipatan 7, geser sisanya (L7–8; selisih sampai 31 hari) |
+| 103 | Pancawara | 8 | Sama seperti 102 untuk 5 pasaran (selisih sampai 22 hari) |
+| 104 | Weton | 10 | Pergeseran pekan (L1–2), hitung gabungan hari+pasaran (L3 sampai 10 hari, L4 sampai 31 hari), neptu hari (L5), neptu pasaran (L6), neptu weton (L7–8), selapan: 35a ± b dengan b ≤ 5 (L9–10) |
+| 105 | Sadwara | 8 | Sama seperti 102 untuk 6 paringkelan (selisih sampai 27 hari) |
+| 106 | Ulasan Section 1 | 4 | Campuran semua unit; **opsional**, tidak menahan unit atau section berikutnya |
+
+- **Buka-kunci**: hanya Section 1 dan Unit 101 (Hitung Sisa) terbuka di awal; unit inti (101–105) berurutan menurut penyelesaian; ulasan terbuka setelah semua unit inti selesai; section berikutnya terbuka setelah semua unit inti section sebelumnya selesai. Ditegakkan di server.
+- **Lompat ke sini**: hanya untuk unit inti yang terkunci di section yang sama (bukan unit pertama dan bukan ulasan); siswa yang sudah mahir bisa melewati Hitung Sisa dengan melompat ke Saptawara: 25 soal dari unit yang dilewati, semua benar, satu nyawa, +20 XP, unit yang dilewati ditandai selesai tanpa chest.
+- **Ujian akhir**: lesson 4 pada level terakhir tiap unit, 15 soal, lulus ≥ 80%. Lesson biasa 10 soal. XP, nyawa, dan bintang sama dengan Tahfidz.
+- **Chest**: setelah level 4, lalu tiap 3 level berikutnya selama ada (4, 7, 10); unit ulasan tanpa chest.
+- **Soal**: hanya tipe `choice` dan `match` (teks Latin: `ltr: true`). Hitungan selalu dari hari ini. Istilah relatif hanya selumbari, kemarin, hari ini, besok, lusa, tulat, tubin; selebihnya "n hari yang lalu/lagi". Penjelasan jawaban selalu memuat langkah hitung.
+- **Pengantar** tampil sekali per level (level pertama tiap segmen: 1, 3, 5, 7 pada unit siklus; 1, 3, 5, 6, 7, 9 pada Weton; 1–5 pada Hitung Sisa) dan bisa dibuka lagi lewat popup level. Penanda terlihat disimpan sebagai `I{level}` di tabel `progress`.
+- **Hint**: istilah ditulis `[[istilah]]` pada judul soal, konteks, penjelasan, dan pengantar; klien menampilkannya bergaris bawah putus-putus dengan balon penjelasan (hover, fokus keyboard, atau ketuk) dari `data/pawukon/kamus.json`. Tidak dipasang pada opsi jawaban.
+- **Kategori**: `kalender` dan `budaya`; lihat pencapaian lintas kursus di bagian Profil.
 
 ---
 
@@ -212,6 +238,11 @@ Banner dan avatar, nama, tanggal bergabung, kartu statistik (streak dengan keter
 | Penuntut Ilmu (XP) | 100, 500, 1.000, 5.000, 10.000, 30.000 |
 | Penghafal (thumn selesai; khusus Tahfidz, disediakan modul kursus) | 1, 4, 8, 16, 48, 160, 480 |
 | Pengumpul Dirham (total dirham yang pernah didapat) | 20, 100, 300, 1.000 |
+| Pakar Kalender (level selesai, lintas kursus berkategori `kalender`) | 5, 15, 40, 100, 250, 500 |
+| Penghitung Waktu (soal selesai, kategori `kalender`) | 100, 500, 1.000, 5.000, 10.000, 30.000 |
+| Penjaga Budaya (unit selesai, kategori `budaya`) | 1, 3, 5, 10, 25, 50 |
+
+Tiga pencapaian terakhir dihitung server per **kategori kursus** (manifest `categories`) dan hanya tampil bila pengguna mengikuti kursus berkategori itu. Level selesai = keempat lesson lulus; unit selesai = ujian akhir lulus atau dilompati (unit yang dilompati dihitung, level di dalamnya tidak); soal selesai = soal yang akhirnya terjawab benar dalam sesi yang selesai (tes lompat tidak dihitung).
 
 Tombol di profil: Muroja'ah bebas (kuis lama; hanya saat kursus aktif Tahfidz), Laporan masukan (khusus admin), Keluar. Kartu statistik, pencapaian, dan tombol khusus kursus disediakan modul klien masing-masing kursus.
 
@@ -253,6 +284,14 @@ HafidzQuiz/
 │   │   ├── mushaf.php          Logika halaman mushaf
 │   │   ├── handlers.php        Aksi API kursus + hook finish & profile
 │   │   └── tools/              Alat CLI: csv_ke_thumn.php, xlsx_ke_mushaf.php, cek_thumn.php
+│   ├── pawukon/                Kursus Pawukon (kalender Jawa)
+│   │   ├── course.php          Manifest (categories: kalender, budaya)
+│   │   ├── data.php            Siklus, neptu, istilah hari relatif, pembantu mod
+│   │   ├── gen.php             Pembuat soal (choice dan match; 21 kode soal)
+│   │   ├── intro.php           Isi layar pengantar per level
+│   │   ├── units.php           Section/unit/level, buka-kunci, chest, lompat, hasil sesi
+│   │   ├── handlers.php        Aksi API + hook finish, profile, stats
+│   │   └── tools/uji_soal.php  Uji otomatis generator (jawaban diperiksa dengan simulasi hari demi hari)
 │   └── tuhfatulatfal/
 │       └── course.php          Manifest (status draft)
 │
@@ -265,13 +304,15 @@ HafidzQuiz/
 │       ├── shell.js            Menu, bilah atas, pemilih kursus, katalog, layar masuk, profil
 │       ├── boot.js             Titik masuk
 │       └── courses/
+│           ├── pawukon.js      Modul klien Pawukon (peta bersection, pengantar); memakai nodeSvg/chestSvg dari tahfidz.js
 │           ├── tahfidz.js      Modul klien Tahfidz (daftar juz, peta belajar, Mushaf)
 │           └── tuhfatulatfal.js  Modul klien Tuḥfatulaṭfāl ("segera hadir")
 │
 ├── data/
 │   ├── {1..114}.json           Teks ayat per surah (dari repo asli)
 │   ├── thumn.json · thumn.csv  Titik awal 480 thumn (dibaca aplikasi · sumber yang diedit)
-│   └── mushaf.json · Mushaf_Page_Division.xlsx   Pembagian halaman mushaf (dibaca aplikasi · sumber yang diedit)
+│   ├── mushaf.json · Mushaf_Page_Division.xlsx   Pembagian halaman mushaf (dibaca aplikasi · sumber yang diedit)
+│   └── pawukon/kamus.json      Penjelasan istilah untuk hint (selumbari, tulat, tubin, modulo, neptu, selapan, ...)
 └── storage/                    Dibuat otomatis: hafidz.sqlite, surah_names.json, .htaccess
 ```
 
@@ -411,6 +452,22 @@ Semua lewat `api.php?a=<aksi>`; kecuali `register`/`login`, semuanya butuh login
 
 ID unit Tahfidz: `0–479` = thumn · `1001–1060` = Ulasan Hizb (1000 + nomor hizb) · `2001–2030` = Ulasan Juz (2000 + nomor juz).
 
+**Aksi kursus Pawukon** (`courses/pawukon/handlers.php`)
+
+| Aksi | Metode | Fungsi |
+|---|---|---|
+| `glossary` | GET | Kamus istilah untuk hint |
+| `sections` | GET | Ringkasan section dan unit (terbuka/selesai) |
+| `units&section=N` | GET | Unit, level, chest, dan tombol lompat satu section |
+| `quiz&unit=U&level=L&lesson=S` | GET | Sesi kuis tanpa kunci; unit dan level terkunci ditolak (403) bila `DEV_MODE` mati |
+| `quiz&unit=U&jump=1` | GET | Tes lompat 25 soal (hanya unit inti di section yang sama) |
+| `claim` | POST | Buka chest (`unit`, `chest` = 4, 7, 10) |
+| `intro&unit=U&level=L` | GET | Isi pengantar dan status "sudah dilihat" |
+| `intro_seen` | POST | Tandai pengantar sudah dilihat |
+| `dev_mark`, `dev_reset` | POST | Alat developer (hanya bila `DEV_MODE` = true) |
+
+ID unit Pawukon: nomor section × 100 + nomor unit (`101` Hitung Sisa, `102` Saptawara, `103` Pancawara, `104` Weton, `105` Sadwara, `106` Ulasan Section 1). Aksi platform `profile` kini juga mengembalikan `categories` (total per kategori).
+
 ---
 
 ## Basis data
@@ -420,7 +477,7 @@ SQLite di `storage/hafidz.sqlite`:
 | Tabel | Isi |
 |---|---|
 | `users` | `id, username, hash, xp, streak, last_day, dirham, created_at, streak_peak, dirham_total, course` (kursus aktif) |
-| `enrollments` | `user_id, course, xp, enrolled_at, last_active`: kursus yang diikuti dan XP per kursus |
+| `enrollments` | `user_id, course, xp, enrolled_at, last_active, questions`: kursus yang diikuti, XP per kursus, dan jumlah soal yang diselesaikan |
 | `progress` | `user_id, course, unit (= ID unit di dalam kursus), node, stars, best`. Kunci `node` (Tahfidz): `V{level}.{lesson}` (lesson selesai), `C4`/`C7` (chest terbuka; jumlah dirham di kolom `stars`), `JUMP` (unit dilewati) |
 | `attempts` | Sesi kuis aktif (dengan `course`): soal beserta kunci jawaban, status tiap soal, nyawa, waktu mulai. Dibersihkan setelah 24 jam |
 | `feedback` | Masukan pengguna (dengan `course`): jenis, alasan, catatan, soal dan jawaban, status "selesai ditangani" |
@@ -443,6 +500,8 @@ Keterbatasan yang diketahui: tidak ada pembatasan laju (rate limiting) pada logi
 Pengujian dilakukan otomatis dengan Chromium headless (Playwright) dan skrip API. Data thumn dan pembagian mushaf adalah data asli pengguna; teks ayat untuk uji berasal dari ayat tiruan atau dari paket npm `quran-json` (CC-BY-4.0, dipakai **hanya untuk pengujian lokal**, tidak termasuk dalam proyek). Yang sudah terbukti: seluruh alur kuis dan penilaian server (termasuk upaya curang), semua tipe soal, aturan buka-kunci, chest, tes lompat, masukan dan halaman admin, streak yang hangus dan nilai tertinggi untuk pencapaian, konverter Excel/CSV (termasuk data rusak), dan untuk Mushaf: seluruh 6.236 ayat muncul tepat sekali dan tersusun kembali persis, 6.234 ayat berhalaman sama dengan data mushaf Hafs (selisih di 2:48 dan 69:8 mengikuti datamu), 132 nilai `Word_Count` valid terhadap jumlah kata ayat, 480 label margin pembagian benar dan sejajar dengan baris ۞ (selisih ≤ 0,16px), serta **seluruh 604 halaman muat tanpa scroll** di 8 ukuran layar (1 halaman) dan 302 spread di 4 ukuran layar (2 halaman).
 
 Multi-kursus diuji dengan database format lama (migrasi tanpa kehilangan data), pendaftaran dan perpindahan kursus (termasuk penolakan 403/404/409), isolasi progres antar kursus, XP per kursus, serta alur belajar lengkap di browser pada layar 1100px (dropdown, katalog, satu lesson sampai layar hasil, profil, Mushaf). Posisi dropdown kursus diuji di lima lebar layar (320–1100px) dan di tema terang maupun gelap.
+
+Pawukon diuji dengan `courses/pawukon/tools/uji_soal.php` (±14.000 soal per putaran; tiap jawaban dihitung ulang dengan simulasi hari demi hari; opsi dan pasangan tidak ganda; tidak ada soal kembar dalam satu sesi), uji API lengkap (buka-kunci berurutan dan ditegakkan di server, level 1 sampai ujian akhir semua unit, ujian <80% gagal, chest 4/7/10 sekali per chest, batas angka soal hari (selisih ≤ 4 siklus + sisa; selapan 35a ± b), tes lompat berhasil dan gagal, unit ulasan, penghitung kategori, migrasi dari database format lama), regresi Tahfidz (dengan ayat tiruan), dan alur browser di layar 390px dan 1100px (daftar, tambah kursus, peta, pengantar, soal, hasil, profil, hint hover dan ketuk).
 
 Belum diuji: data ayat asli lengkap (114 surah) di dalam aplikasi, seret-lepas di layar sentuh asli, Safari dan Firefox, serta hosting sebenarnya.
 

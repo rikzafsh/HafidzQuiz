@@ -56,7 +56,10 @@ function quiz_finish(array $u, array $in): array {   // skor dihitung dari catat
     $tot = count($Q); $cnt = count(array_filter($S, fn($s) => !$s['miss'])); $secs = max(1, time() - (int)$at['started']);
     $c = courseGet((string)$at['course']) ?? fail('Kursus tidak dikenal.', 404); courseLoad($c);   // hasil sesi diterapkan oleh course pemilik sesi
     if (empty($c['finish']) || !function_exists($c['finish'])) fail('Kursus ini belum mendukung kuis.');
-    return ($c['finish'])($u, $at, $cnt, $tot) + ['secs' => $secs];
+    $res = ($c['finish'])($u, $at, $cnt, $tot) + ['secs' => $secs];
+    if ($at['kind'] !== 'jump')   // soal selesai (dasar pencapaian Penghitung Waktu); tes lompat tidak dihitung
+        db()->prepare('UPDATE enrollments SET questions=questions+? WHERE user_id=? AND course=?')->execute([$tot, $u['id'], $at['course']]);
+    return $res;
 }
 
 function quiz_feedback(array $u, array $in): array {   // "terlalu mudah" / "terlalu sulit" / "laporkan": soal & jawaban diambil dari catatan server

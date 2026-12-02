@@ -1,0 +1,20 @@
+{
+  "selumbari": "Dua hari sebelum hari ini (H-2).",
+  "kemarin": "Satu hari sebelum hari ini (H-1).",
+  "besok": "Satu hari setelah hari ini (H+1).",
+  "lusa": "Dua hari setelah hari ini (H+2), juga disebut besok lusa.",
+  "tulat": "Tiga hari setelah hari ini (H+3).",
+  "tubin": "Empat hari setelah hari ini (H+4).",
+  "hari-h": "Hari ini; hari yang dijadikan patokan hitungan.",
+  "pekan": "Tujuh hari, dihitung dari hari yang sama ke hari yang sama.",
+  "saptawara": "Siklus tujuh hari: Ahad sampai Sabtu.",
+  "pancawara": "Siklus lima pasaran: Lĕgi, Pahiṅ, Pon, Wagé, Kliwon.",
+  "sadwara": "Siklus enam paringkelan: Tuṅlé, Aryaṅ, Wurukuṅ, Paniṅron, Uwas, Mawulu.",
+  "paringkelan": "Nama lain sadwara, siklus enam hari.",
+  "pasaran": "Nama hari dalam siklus lima hari (pancawara).",
+  "modulo": "Sisa pembagian. Contoh: 17 mod 7 = 3, karena 17 = 2 x 7 + 3. Hasilnya selalu antara 0 dan pembaginya dikurangi 1.",
+  "mod": "Sisa pembagian. Contoh: 17 mod 7 = 3.",
+  "neptu": "Nilai angka sebuah hari atau pasaran, dipakai dalam perhitungan weton.",
+  "weton": "Gabungan hari (saptawara) dan pasaran (pancawara), mis. Rabu Kliwon.",
+  "selapan": "Siklus 35 hari; weton yang sama berulang setiap 35 hari (7 x 5)."
+}

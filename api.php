@@ -53,7 +53,7 @@ case 'profile':   // statistik global + statistik tiap kursus yang diikuti (dari
         courseLoad($c); $courses[] = courseInfo($c, $mine[$id]) + ['stats' => (!empty($c['profile']) && function_exists($c['profile'])) ? ($c['profile'])($u) : []];
     }
     $s = db()->prepare('SELECT created_at FROM users WHERE id=?'); $s->execute([$u['id']]);
-    out(['user' => pub($u), 'joined' => $s->fetchColumn() ?: null, 'courses' => $courses]);
+    out(['user' => pub($u), 'joined' => $s->fetchColumn() ?: null, 'courses' => $courses, 'categories' => categoryTotals((int)$u['id'])]);
 
 default:   // aksi khusus course
     $u = need(); $c = courseFor($u, $_GET['course'] ?? null);

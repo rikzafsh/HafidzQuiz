@@ -41,6 +41,7 @@ const ICONS = {
   plus: `<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>`,
   caret: `<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`,
   shield: `<path d="M32 4l24 8v22c0 16-11 28-24 34C19 62 8 50 8 34V12z" fill="#ffc800"/><path d="M32 10l18 6v18c0 12-8 22-18 27-10-5-18-15-18-27V16z" fill="#e39b00" opacity=".4"/>`,
+  calendar: `<rect x="3" y="4.5" width="18" height="17" rx="3.4" fill="#fff" stroke="#e8590c" stroke-width="1.8"/><path d="M3 9.5V8a3.5 3.5 0 0 1 3.5-3.5h11A3.5 3.5 0 0 1 21 8v1.5z" fill="#e8590c"/><rect x="7" y="2.2" width="2.4" height="5" rx="1.2" fill="#b8430a"/><rect x="14.6" y="2.2" width="2.4" height="5" rx="1.2" fill="#b8430a"/><g fill="#e8590c"><circle cx="8" cy="13.4" r="1.3"/><circle cx="12" cy="13.4" r="1.3"/><circle cx="16" cy="13.4" r="1.3"/><circle cx="8" cy="17.4" r="1.3"/><circle cx="12" cy="17.4" r="1.3"/></g>`,
   avatar: `<circle cx="60" cy="52" r="30" fill="#2f8fc7"/><path d="M0 120c0-34 26-50 60-50s60 16 60 50z" fill="#2f8fc7"/><rect x="55" y="38" width="10" height="28" rx="3" fill="#cfeaff" opacity=".9"/><rect x="46" y="47" width="28" height="10" rx="3" fill="#cfeaff" opacity=".9"/>`,
 };
 const ic = (n, s = 20, cls = '') => {

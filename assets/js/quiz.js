@@ -35,7 +35,7 @@ async function session(unit, level, lesson, juz, kind = 'Thumn', opts = {}) {
     upd(); body.querySelectorAll('button').forEach(b => b.disabled = true);
     const go = () => hearts <= 0 ? lose() : next();
     foot.replaceChildren(el('div', { class: 'fb ' + (c ? 'good' : 'bad') }, el('b', {}, label || (c ? 'Benar!' : 'Kurang tepat')),
-      el('div', { class: 'ayat sm', dir: 'rtl' }, q.full), fbRow(q, c),
+      q.ltr ? el('div', { class: 'ctx sm' }, hintify(q.full)) : el('div', { class: 'ayat sm', dir: 'rtl' }, q.full), fbRow(q, c),
       el('button', { class: 'btn ' + (c ? '' : 'red'), onclick: go }, 'Lanjut')));
     onEnter(go);
   };
@@ -46,11 +46,11 @@ async function session(unit, level, lesson, juz, kind = 'Thumn', opts = {}) {
       if (busy) return; busy = true; btn.disabled = true;
       try { judge(q, await api('check', { attempt, qi: q.i, answer: ua() })); } catch (e) { btn.disabled = false; toast(e.message); } finally { busy = false; }
     } }, 'Periksa'); btn.disabled = true;
-    const title = el('p', { class: 'qt' }, q.title);
+    const title = el('p', { class: 'qt' }, hintify(q.title));
     if (q.t === 'choice') {
       let sel = null; ua = () => sel;
       const show = q.tokens ? el('div', { class: 'ayat', dir: 'rtl' }, q.tokens.map((w, i) => [el('span', { class: i === q.mark ? 'mk' : '' }, w), ' ']))
-        : q.show ? el('div', { class: 'ayat', dir: 'rtl' }, q.show) : '';
+        : q.show ? (q.ltr ? el('div', { class: 'ctx' }, hintify(q.show)) : el('div', { class: 'ayat', dir: 'rtl' }, q.show)) : '';
       const os = q.opts.map((o, i) => el('button', { class: 'opt ' + q.mode, dir: q.mode === 'ar' ? 'rtl' : null,
         onclick: () => { sel = o; os.forEach(x => x.classList.remove('sel')); os[i].classList.add('sel'); btn.disabled = false; } },
         el('span', { class: 'kn' }, i + 1), q.mode === 'har' ? '◌' + o : o));
@@ -74,7 +74,7 @@ async function session(unit, level, lesson, juz, kind = 'Thumn', opts = {}) {
       let sel = null, remaining = q.left.length, locked = false;
       const items = { L: [], R: [] };   // L = awal ayat (q.left), R = akhir/nomor (q.right)
       const mk = (s, list) => list.map((it, i) => {
-        const ar = s === 'L' || rtl;
+        const ar = !q.ltr && (s === 'L' || rtl);   // q.ltr: teks Latin (bukan Arab) di kedua kolom
         const b = el('button', { class: 'mi ' + (ar ? 'ar' : 'num'), dir: ar ? 'rtl' : null, onclick: () => pick(s, i) },
           el('span', { class: 'kn' }, s === 'R' ? i + 1 : 'QWERT'[i]), it.text);
         items[s].push(b); return b;
@@ -167,7 +167,7 @@ async function session(unit, level, lesson, juz, kind = 'Thumn', opts = {}) {
     const head = jump ? 'Lompat berhasil!' : !r.passed ? 'Belum lulus' : r.unitDone ? `${kind} selesai!` : r.levelDone ? `Level ${r.level} selesai!` : `Lesson ${r.lesson} dari ${r.lessons} selesai!`;
     mount(el('div', { class: 'wrap big' }, el('div', { class: 'em' }, ic(!r.passed ? 'sad' : jump ? 'rocket' : r.unitDone ? 'trophy' : r.levelDone ? 'medal' : 'party', 84)),
       el('h2', {}, head),
-      el('p', { class: 'mut' }, !r.passed ? 'Ujian akhir butuh skor minimal 80%.' : jump ? `${r.skipped} thumn dilewati dan ditandai selesai.` : stars(r.stars, 20)),
+      el('p', { class: 'mut' }, !r.passed ? 'Ujian akhir butuh skor minimal 80%.' : jump ? `${r.skipped} ${r.skipLabel || 'thumn'} dilewati dan ditandai selesai.` : stars(r.stars, 20)),
       el('div', { class: 'stat' },
         el('div', { class: 'sc xp' }, el('small', {}, 'TOTAL XP'), el('b', {}, ic('bolt', 22), r.gain)),
         el('div', { class: 'sc time' }, el('small', {}, 'WAKTU'), el('b', {}, ic('timer', 22), fmtTime(r.secs))),

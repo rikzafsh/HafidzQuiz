@@ -3,7 +3,7 @@
 Catatan semua informasi, pengetahuan, kebutuhan, dan keputusan yang diberikan pengguna selama pengembangan HafidzQuiz. Dipakai sebagai ingatan proyek: siapa pun (atau sesi berikutnya) yang melanjutkan pengembangan bisa memahami *mengapa* aplikasi dibuat begini.
 
 > **Aturan pemeliharaan:** setiap kali pengguna meminta sesuatu, dokumen ini dan `README.md` diperbarui (permintaan baru dicatat di bagian 11, informasi baru masuk ke bagian yang sesuai, pertanyaan yang terjawab dipindahkan dari bagian 9).
-> Terakhir diperbarui: 25 November 2026 (setelah permintaan P20).
+> Terakhir diperbarui: 29 November 2026 (setelah permintaan P25).
 
 **Cara membaca:** bagian 1–7 adalah sumber kebenaran dari pengguna. Bagian 8 berisi asumsi Claude yang **belum dikonfirmasi** dan boleh diubah kapan saja. Rujukan `[P#]` mengarah ke riwayat permintaan di bagian 11.
 
@@ -141,6 +141,17 @@ Contoh kata mirip yang sulit dibedakan, untuk soal level akhir [P10]:
 - Ditambahkan course baru **"Tuḥfatulaṭfāl"** untuk hafalan matan manzumah Tuḥfatulaṭfāl; **detail teknisnya akan diberikan pengguna nanti** (sementara hanya kerangka).
 - Boleh **merestrukturisasi direktori proyek** agar pengembangan ke depan mudah (pengguna meminta daftar berkas yang berubah dan struktur direktorinya).
 
+### 4.11 Kursus Pawukon [P21–P25]
+Kursus baru **Pawukon** (kalender Jawa). Semua poin di bawah berasal dari pengguna.
+- **Section 1 "Hari, Pasaran, dan Paringkelan"**: Unit 1 Hitung Sisa (modulo; ditambahkan di P25), Unit 2 Saptawara, Unit 3 Pancawara, Unit 4 Weton, Unit 5 Sadwara; section lain menyusul. Tiap level 4 lesson; ada ujian akhir level, chest, dan lompat ke sini; unit terbuka berurutan; ada ulasan (opsional, tidak menahan unit berikutnya). Hanya section dan unit pertama terbuka di awal. Lompat hanya di dalam satu section.
+- **Data**: saptawara Ahad, Sĕnin, Sĕlasa, Rabu, Kamis, Jumat, Sabtu (neptu 5, 4, 3, 7, 8, 6, 9); pancawara Lĕgi, Pahiṅ, Pon, Wagé, Kliwon (neptu 5, 9, 7, 4, 8); sadwara/paringkelan Tuṅlé, Aryaṅ, Wurukuṅ, Paniṅron, Uwas, Mawulu. Nama ditulis berawalan kapital.
+- **Isi tiap unit siklus**: level 1–2 mengenal nama dan urutan (jumlah, setelah, sebelum, menjodohkan), 3–4 menghafal urutan (nama ke-n, menjodohkan nama-urutan), 5–6 hitung H-7 sampai H+7, 7–8 hitung jauh dengan membuang kelipatan siklus lalu menggeser sisanya (termasuk soal tanggal). Weton: level 1–2 pasaran bergeser dua tiap pekan, 3–4 hitung gabungan hari+pasaran, 5 neptu saptawara, 6 neptu pancawara, 7–8 neptu hari+pasaran, 9–10 selapan (mod 35; ditambahkan atas persetujuan pengguna, termasuk "pekan lalu").
+- **Unit Hitung Sisa [P25]**: pengguna meminta soal mod diberi pengantar dan level sendiri, seperti soal matematika ("7 × 4 = …", "15 bagi 7 sisanya …"), dan menjadi **unit pertama**; nomor unit disusun ulang (101 Hitung Sisa, 102 Saptawara, 103 Pancawara, 104 Weton, 105 Sadwara, 106 Ulasan). Soal mod pada kalender harus bisa dihitung di kepala: pengguna mengusulkan x mod n dengan x = 7a ± b, a < 5, b < 4. Usulan Claude yang disetujui: 6 level (kelipatan; bagi dan sisa; mod 7; mod 5; mod 6; campuran), b sampai n/2 (7: 3, 5: 2, 6: 3), selapan 35a ± b (a ≤ 3, b ≤ 5), pengantar mod di unit siklus dipendekkan menjadi "buang kelipatan, geser sisanya", dan penjelasan jawaban memakai cara yang sama.
+- **Istilah hari relatif** (hanya ini, tanpa istilah Jawa): H-2 selumbari, H-1 kemarin, H hari ini/hari-H, H+1 besok/esok, H+2 lusa/besok lusa, H+3 tulat, H+4 tubin. Istilah diberi hint (garis bawah putus-putus, penjelasan saat disorot) seperti Duolingo, ditambah kartu referensi.
+- **Pengantar**: tampil sekali per level dengan tombol "Lihat lagi"; tutorial modulo (sendiri-sendiri untuk mod 7, 5, 6), pekan/pasaran, neptu, selapan. Soal dan pengecoh tidak boleh bernilai ganda. Hitungan selalu dari hari ini kecuali disebut lain.
+- **Chest**: tambahan untuk unit dengan lebih dari 8 level (aturan Claude: level 4, 7, 10, ...). **Ujian**: sama dengan Tahfidz.
+- **Kategori kursus**: Pawukon berkategori `kalender` dan `budaya`. Pencapaian lintas kursus: **Pakar Kalender** (jumlah level selesai, kategori kalender), **Penghitung Waktu** (jumlah soal selesai, kategori kalender), **Penjaga Budaya** (jumlah unit selesai, kategori budaya). Ambang disetujui pengguna: 5/15/40/100/250/500 level; 100/500/1.000/5.000/10.000/30.000 soal; 1/3/5/10/25/50 unit. "Soal selesai" = soal yang akhirnya terjawab benar dalam sesi yang selesai; unit dilompati dihitung, level di dalamnya tidak.
+
 ---
 
 ## 5. Preferensi visual dan referensi
@@ -224,6 +235,15 @@ Semua ini dapat diubah. Daftar ini membantu agar angka-angka "ajaib" di kode tid
 | Pendaftaran kursus | Mendaftar langsung menjadikan kursus itu aktif; kursus berstatus `draft` boleh diikuti dan menampilkan "segera hadir" [P19] |
 | Penamaan | Nama tampilan **"Tuḥfatulaṭfāl"** (dengan tanda diakritik), id teknis `tuhfatulatfal`; ikon gulungan (`scroll`), warna ungu; urutan: Tahfidz lalu Tuḥfatulaṭfāl [P19] |
 | Menu per kursus | Menu mengikuti kursus aktif (Tahfidz: Belajar, Mushaf, Profil; Tuḥfatulaṭfāl: Belajar, Profil). Pencapaian "Penghafal" dan tombol "Muroja'ah bebas" milik Tahfidz [P19] |
+| Pawukon: jumlah soal | 10 per lesson biasa, 15 ujian akhir, 25 tes lompat (mengikuti Tahfidz) [P24] |
+| Pawukon: chest | Setelah level 4, 7, 10, ...; unit ulasan (106) tanpa chest [P24, P25] |
+| Pawukon: pengantar | Di level pertama tiap segmen (1, 3, 5, 7; Weton 1, 3, 5, 6, 7, 9; Hitung Sisa 1–5; ulasan 1), bukan tiap level; penanda `I{level}` di `progress` [P24] |
+| Pawukon: lompat | Hanya unit inti yang terkunci dan bukan unit pertama; tidak ke unit ulasan (agar ulasan opsional tidak jadi jalan pintas); soal dibagi rata dari unit dilewati [P24] |
+| Pawukon: kategori kursus lain | Tahfidz dan Tuḥfatulaṭfāl diberi `categories` = `["keagamaan"]` (sementara; tidak memengaruhi tiga pencapaian baru) [P24] |
+| Pawukon: batas angka soal hari | Selisih jauh: kelipatan siklus × a (a ≤ 4; L7 a ≤ 3) + sisa sampai n/2, jadi maksimum 31 (7), 22 (5), 27 (6); tanggal a ≤ 3; weton jauh sampai 31; selapan 35a ± b; jarak selapan sampai 21 hari [P25] |
+| Pawukon: cara menjelaskan jawaban | "Buang kelipatan siklus, geser sisanya" dengan daftar nama yang dilewati; tidak lagi rumus (nomor − 1 + d) mod n + 1 [P25] |
+| Pawukon: ikon dan warna | Ikon `calendar` (baru), warna oranye `#e8590c`, urutan katalog ke-3 [P24] |
+| Penegakan buka-kunci | Pawukon menolak (403) unit dan level terkunci di server bila `DEV_MODE` mati; Tahfidz belum (hanya di klien) [P24] |
 | Persyaratan | PHP 8.1+ (diuji 8.3), `pdo_sqlite`, `mbstring`; `zip` hanya untuk konverter xlsx |
 
 ---
@@ -243,6 +263,8 @@ Tujuh pertanyaan dari versi sebelumnya sudah dijawab pengguna di P18 dan dipinda
 - **B.** Pemenggalan baris mushaf (15 baris per halaman) pada ayat dan indeks kata tertentu.
 - **C.** Fitur yang memakai Sheet2 (topik/subtopik) dan Sheet3 (tema).
 - **D.** Detail teknis course **Tuḥfatulaṭfāl** (materi matan, format belajar, tipe soal, struktur unit/level) [P19].
+- **E.** Isi Section 2 dan seterusnya dari Pawukon (mis. wuku) dan aturan buka-kunci antarsection (baru diuji untuk Section 1) [P24].
+- **F.** Kategori untuk Tahfidz dan Tuḥfatulaṭfāl (menentukan apakah Tuḥfatulaṭfāl ikut menaikkan Penjaga Budaya), subjudul/deskripsi katalog Pawukon, dan apakah ikon/warna Pawukon sesuai [P24].
 
 ---
 
@@ -314,6 +336,11 @@ Paket npm `quran-meta` (daftar rub dan halaman mushaf Hafs) dan data hizb dari Q
 | P18 | Menjawab 7 pertanyaan terbuka; mengunggah Excel mushaf lengkap (3 sheet); klarifikasi bahwa yang hangus adalah streak (bukan XP) | `mushaf.json` 604 halaman; pencapaian memakai streak tertinggi dan total dirham tertinggi; streak yang tampil hangus saat runtutan terputus; sheet topik/tema dianalisis; dokumen diperbarui |
 | P19 | Fitur multi-kursus (pengguna bisa meng-enroll ke kursus baru, pemilih kursus ala Duolingo); course lama bernama "Tahfidz"; tambah course "Tuḥfatulaṭfāl" (detail menyusul); restrukturisasi direktori; kirim daftar berkas yang berubah dan struktur direktori | Arsitektur platform + course (`src/`, `courses/`), migrasi database otomatis (`progress` per kursus, tabel `enrollments`), dropdown kursus + katalog, kerangka Tuḥfatulaṭfāl (draft), `courses/README.md`; diuji dengan database format lama dan di browser |
 | P20 | Apakah `courses/README.md` saja cukup untuk membuat isi course di percakapan baru tanpa proyek lengkap? | Jawaban: versi lama belum cukup. `courses/README.md` ditulis ulang menjadi mandiri (format soal choice/fill/match, kontrak aksi `quiz`, hook `finish` beserta kunci hasil, `award()`, `newAttempt()`, skema DB, fungsi & kelas CSS klien, daftar ikon, templat perintah, contoh course "contoh" lengkap). Contoh diekstrak dari README, dipasang ke salinan proyek, dan lolos uji API (register→enroll→quiz→check→finish→profile) serta uji browser. Menguji course tetap memerlukan zip proyek. |
+| P21 | Rancangan kursus Pawukon (Section 1: saptawara, pancawara, weton, sadwara); "jangan diimplementasikan dulu" | Rancangan ditinjau; Claude mencatat istilah ambigu, kebutuhan pengantar/hint, soal neptu ganda, dan pertanyaan struktur |
+| P22 | Istilah H-2 sampai H+4, hint, pengantar sekali per level, tutorial sendiri-sendiri, selapan dan pekan lalu, ejaan baku, ujian/chest/lompat/ulasan, tiga pencapaian | Rancangan direvisi (Unit 3 menjadi 10 level, Unit 5 ulasan) |
+| P23 | Kategori kursus untuk pencapaian; chest untuk unit >8 level; aturan ujian sama; ulasan opsional; lompat hanya dalam satu section; menyetujui definisi dan ambang pencapaian | Spesifikasi dibuat sebagai dokumen (artifact) |
+| P24 | "Sekarang coba mulai implementasi ke proyeknya" | Kursus Pawukon diimplementasikan (lihat README "Kursus Pawukon"); perubahan platform: `categories`, `enrollments.questions`, pencapaian lintas kursus, hint `[[istilah]]`, ikon kalender |
+| P25 | Soal mod diberi pengantar dan level sendiri (seperti soal matematika); soal mod pada hari dibuat mudah dihitung di kepala (x = 7a ± b, a < 5, b < 4); menjawab "jadikan unit pertama saja" | Unit Hitung Sisa (6 level) ditambahkan sebagai unit pertama, nomor unit disusun ulang, soal hari dibatasi, penjelasan jawaban dan pengantar siklus diganti |
 
 ---
 

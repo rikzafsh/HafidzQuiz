@@ -88,7 +88,13 @@ async function profileView() {
   const mods = d.courses.map(c => [c, Courses[c.id], c.stats && !Array.isArray(c.stats) ? c.stats : {}]);
   const cards = [card('flame', me.streak, 'Streak (hari)', 'gold', `Terpanjang: ${me.streakPeak}`), card('bolt', me.xp, 'Total XP'), card('coin', me.dirham, 'Dirham', '', me.dirhamTotal > me.dirham ? `Total didapat: ${me.dirhamTotal}` : ''),
     ...mods.flatMap(([c, m, st]) => m?.statCards?.(st, card) ?? [])];
-  const achs = [...ACH, ...mods.flatMap(([c, m, st]) => m?.achievements?.(st) ?? [])];
+  const cat = d.categories || {};   // total lintas kursus per kategori (server)
+  const catAch = [
+    cat.kalender ? [{ icon: 'calendar', title: 'Pakar Kalender', steps: [5, 15, 40, 100, 250, 500], text: n => `Menyelesaikan ${n} level kursus kalender`, val: () => cat.kalender.levels },
+      { icon: 'timer', title: 'Penghitung Waktu', steps: [100, 500, 1000, 5000, 10000, 30000], text: n => `Menyelesaikan ${n} soal kursus kalender`, val: () => cat.kalender.questions }] : [],
+    cat.budaya ? [{ icon: 'scroll', title: 'Penjaga Budaya', steps: [1, 3, 5, 10, 25, 50], text: n => `Menyelesaikan ${n} unit kursus budaya`, val: () => cat.budaya.units }] : [],
+  ].flat();
+  const achs = [...ACH, ...catAch, ...mods.flatMap(([c, m, st]) => m?.achievements?.(st) ?? [])];
   const actions = [...(Courses[me.course]?.profileActions?.() ?? []), me.admin ? el('a', { class: 'btn alt', href: 'admin.php' }, ic('chart', 22), 'Laporan masukan (admin)') : '',
     el('button', { class: 'btn alt', onclick: logout }, ic('logout', 22), 'Keluar')];
   shell('profile', topbar(), el('div', { class: 'wrap' },

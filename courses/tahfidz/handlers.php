@@ -103,3 +103,10 @@ function tahfidz_profile(array $u): array {
     foreach ($pr as $k => $_) if (preg_match('/:V\d+\.\d+$/', $k)) $lessons++;
     return ['thumnDone' => $done + $skipped, 'thumnSkipped' => $skipped, 'thumnTotal' => count(thumns()), 'lessons' => $lessons];
 }
+
+// Hook 'stats': level dan unit selesai (dasar pencapaian lintas course berdasarkan kategori).
+function tahfidz_stats(int $uid): array {
+    $pr = tProgress($uid); $units = [];
+    foreach ($pr as $k => $_) if (preg_match('/^(\d+):(V|JUMP)/', $k, $m)) $units[(int)$m[1]] = 1;
+    return ['levels' => progressLevelsDone($pr), 'units' => count(array_filter(array_keys($units), fn($u) => unitDone($pr, $u)))];
+}

@@ -51,6 +51,8 @@ Berkas mengembalikan array. `status` = `'draft'` berarti bisa diikuti tetapi bel
 | `api` | ready | nama fungsi penangan aksi API |
 | `finish` | ready | nama fungsi hook hasil sesi |
 | `profile` | ready | nama fungsi hook statistik profil |
+| `categories` | tidak | daftar kategori, mis. `['kalender','budaya']`. Pencapaian lintas kursus (Pakar Kalender, Penghitung Waktu: `kalender`; Penjaga Budaya: `budaya`) dijumlahkan per kategori dari semua kursus yang diikuti |
+| `stats` | bila ada `categories` | nama fungsi `(int $uid): ['levels' => int, 'units' => int]`: level dan unit selesai. Pembantu: `progressLevelsDone($pr)` untuk progres berkunci `V{level}.{lesson}`. Soal selesai dicatat platform sendiri (`enrollments.questions`) |
 
 ## 3. Kontrak PHP (sisi server)
 
@@ -78,6 +80,8 @@ case 'quiz': out(newAttempt($u['id'], '<id>', 'lesson', (int)$_GET['unit'], (int
 Bila `?jump=1` ada, klien menunggu tes lompat 1 nyawa (opsional, abaikan bila tidak dipakai).
 
 ### Format soal (satu-satunya tipe yang dikenal mesin kuis)
+Opsional untuk soal bukan-Arab: `'ltr' => true` (konteks, penjelasan, dan kolom `match` ditampilkan kiri-ke-kanan, bukan sebagai teks Arab). Teks `title`, `show`, dan `full` boleh memuat `[[istilah]]`; klien menampilkannya sebagai hint bila `Courses.<id>.glossary` (objek huruf-kecil → penjelasan) memuat istilah itu. Hint tidak dipasang pada `opts`. Contoh pemakaian: kursus `pawukon`.
+
 Semua soal punya `t`, `title` (kalimat perintah, teks biasa), dan `full` (teks penjelasan jawaban benar yang ditampilkan setelah menjawab; rtl/Arab boleh). Kunci `ans` dan `full` **tidak dikirim** ke klien sebelum dijawab.
 
 1. **`choice`** — pilihan ganda

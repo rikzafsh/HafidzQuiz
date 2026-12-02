@@ -263,3 +263,29 @@ a.btn,.pact .btn{display:flex;align-items:center;justify-content:center;gap:10px
 .mc.on{border-color:var(--selb);background:var(--sel)}.mc>div{flex:1}.mc b{display:block}.mc small{color:var(--mut)}
 .mxp{display:inline-flex;align-items:center;gap:4px;font-weight:800}
 .soon{text-align:center;padding-top:8vh}.soon .btn{max-width:320px;margin:18px auto 0}
+
+/* ---- Hint istilah (kursus Pawukon dan kursus lain yang memakai [[istilah]]) ---- */
+.gl{border-bottom:2px dashed var(--mut);cursor:help;font-weight:inherit}
+.gl:hover,.gl:focus{border-bottom-color:var(--selb);outline:none}
+.gl-pop{position:fixed;z-index:60;max-width:min(280px,calc(100vw - 16px));background:var(--fg);color:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}
+.ctx{font-size:20px;font-weight:700;text-align:center;border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px;line-height:1.5}
+.ctx.sm{font-size:16px;font-weight:600;border:0;margin:6px 0;text-align:left;padding:0}
+.match .mi.num{font-size:17px}
+
+/* ---- Pawukon: spanduk section, pengantar, tabel, contoh ---- */
+.sechead{margin:28px 0 4px;padding:12px 16px;border-radius:16px;background:var(--soft);border:2px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.sechead small{color:var(--mut);font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:12px}
+.sechead b{font-size:20px}
+.psec.lk .unit{opacity:.55}
+.uh .usub{opacity:.9;font-weight:600}
+.intro{padding-bottom:96px}
+.intro h2{margin:6px 0 10px}.intro h3{margin:16px 0 4px}
+.intro ul,.intro ol{padding-left:22px;margin:8px 0}.intro li{margin:4px 0}
+.itab{border-collapse:collapse;width:100%;margin:12px 0}
+.itab th,.itab td{border:2px solid var(--line);padding:8px 12px;text-align:left}
+.itab th{background:var(--soft)}
+.iex{background:var(--sel);border:2px solid var(--selb);border-radius:12px;padding:10px 14px;margin:10px 0;font-weight:600}
+.intro .foot{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--line);display:flex;justify-content:center;z-index:6}
+.intro .foot .btn{max-width:420px}
+.ctx.sm{white-space:pre-line}
+.pbtn.alt{background:var(--soft);color:var(--fg);border-color:var(--line)}

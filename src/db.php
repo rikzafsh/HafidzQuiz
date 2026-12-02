@@ -15,7 +15,7 @@ function db(): PDO {
 
 function migrateDb(PDO $p): void {
     $p->exec("CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL, hash TEXT NOT NULL, xp INTEGER DEFAULT 0, streak INTEGER DEFAULT 0, last_day TEXT, dirham INTEGER DEFAULT 0, created_at TEXT, streak_peak INTEGER DEFAULT 0, dirham_total INTEGER DEFAULT 0, course TEXT DEFAULT 'tahfidz');
-              CREATE TABLE IF NOT EXISTS enrollments(user_id INTEGER, course TEXT, xp INTEGER DEFAULT 0, enrolled_at TEXT, last_active TEXT, PRIMARY KEY(user_id, course));
+              CREATE TABLE IF NOT EXISTS enrollments(user_id INTEGER, course TEXT, xp INTEGER DEFAULT 0, enrolled_at TEXT, last_active TEXT, questions INTEGER DEFAULT 0, PRIMARY KEY(user_id, course));
               CREATE TABLE IF NOT EXISTS attempts(id TEXT PRIMARY KEY, user_id INTEGER, course TEXT DEFAULT 'tahfidz', kind TEXT, unit INTEGER, level INTEGER, lesson INTEGER, qjson TEXT, sjson TEXT, hearts INTEGER, started INTEGER, finished INTEGER DEFAULT 0);
               CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY, user_id INTEGER, course TEXT DEFAULT 'tahfidz', unit INTEGER, level INTEGER, lesson INTEGER, kind TEXT, reason TEXT, note TEXT, qkind TEXT, qjson TEXT, ua TEXT, correct INTEGER, created_at TEXT, resolved INTEGER DEFAULT 0);");
     $cols = fn($t) => array_column($p->query("PRAGMA table_info($t)")->fetchAll(), 'name');
@@ -31,6 +31,8 @@ function migrateDb(PDO $p): void {
         $p->exec("ALTER TABLE users ADD COLUMN course TEXT DEFAULT 'tahfidz'");
         $p->exec("INSERT OR IGNORE INTO enrollments(user_id, course, xp, enrolled_at) SELECT id, 'tahfidz', xp, COALESCE(created_at, date('now')) FROM users");
     }
+    // --- enrollments.questions: jumlah soal yang diselesaikan di course itu (dasar pencapaian Penghitung Waktu) ---
+    if (!in_array('questions', $cols('enrollments'), true)) $p->exec('ALTER TABLE enrollments ADD COLUMN questions INTEGER DEFAULT 0');
     // --- attempts & feedback: kolom course ---
     foreach (['attempts', 'feedback'] as $t) if (!in_array('course', $cols($t), true)) $p->exec("ALTER TABLE $t ADD COLUMN course TEXT DEFAULT 'tahfidz'");
 

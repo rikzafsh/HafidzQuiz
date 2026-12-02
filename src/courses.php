@@ -8,6 +8,8 @@
 //   api      : fungsi ($aksi, $user, $in, $course) yang menangani aksi khusus course; memanggil out() bila aksi dikenali
 //   finish   : fungsi ($user, $attempt, $benarPercobaanPertama, $totalSoal): array hasil sesi kuis (XP, bintang, dst.)
 //   profile  : fungsi ($user): array statistik untuk halaman profil
+//   categories: daftar kategori course (mis. ['kalender','budaya']); dasar pencapaian lintas course (lihat categoryTotals)
+//   stats    : fungsi (int $uid): ['levels' => level selesai, 'units' => unit selesai]; dipakai bila course punya kategori
 function courseRegistry(): array {
     static $R;
     if ($R === null) {
@@ -24,7 +26,7 @@ function courseGet(string $id): ?array { return courseRegistry()[$id] ?? null; }
 function courseLoad(?array $c): void { if ($c && !empty($c['boot'])) require_once $c['dir'] . '/' . $c['boot']; }
 function courseInfo(array $c, ?int $xp = null): array {   // data publik untuk klien
     return ['id' => $c['id'], 'name' => $c['name'], 'subtitle' => $c['subtitle'] ?? '', 'icon' => $c['icon'] ?? 'book', 'color' => $c['color'] ?? '#58cc02',
-            'description' => $c['description'] ?? '', 'status' => $c['status'], 'xp' => $xp];
+            'description' => $c['description'] ?? '', 'status' => $c['status'], 'xp' => $xp, 'categories' => $c['categories'] ?? []];
 }
 function userCourses(int $uid): array {   // course yang diikuti pengguna: [id => xp course]
     $s = db()->prepare('SELECT course, xp FROM enrollments WHERE user_id=?'); $s->execute([$uid]); $o = [];
@@ -45,4 +47,25 @@ function courseFor(array $u, ?string $requested = null): array {   // course tuj
 function courseProgress(int $uid, string $course): array {   // ["unit:node" => stars]
     $s = db()->prepare('SELECT unit, node, stars FROM progress WHERE user_id=? AND course=?'); $s->execute([$uid, $course]); $m = [];
     foreach ($s as $r) $m["{$r['unit']}:{$r['node']}"] = (int)$r['stars']; return $m;
+}
+
+// Jumlah level selesai dari progres ("unit:V{level}.{lesson}"): level selesai = keempat lesson-nya ada. Level di unit yang dilompati tidak ikut terhitung.
+function progressLevelsDone(array $pr): int {
+    $g = [];
+    foreach ($pr as $k => $_) if (preg_match('/^(\d+):V(\d+)\.(\d+)$/', $k, $m)) $g["$m[1]:$m[2]"][$m[3]] = 1;
+    return count(array_filter($g, fn($l) => count($l) >= 4));
+}
+// Total per kategori lintas course yang diikuti pengguna: ['kalender' => ['levels'=>, 'units'=>, 'questions'=>], ...]. Hanya kategori yang dimiliki course yang diikuti yang muncul.
+function categoryTotals(int $uid): array {
+    $mine = userCourses($uid); $q = db()->prepare('SELECT course, questions FROM enrollments WHERE user_id=?'); $q->execute([$uid]);
+    $qs = array_column($q->fetchAll(), 'questions', 'course'); $T = [];
+    foreach (courseRegistry() as $id => $c) {
+        if (!isset($mine[$id]) || empty($c['categories'])) continue;
+        courseLoad($c); $st = (!empty($c['stats']) && function_exists($c['stats'])) ? ($c['stats'])($uid) : [];
+        foreach ($c['categories'] as $cat) {
+            $t = &$T[$cat]; $t ??= ['levels' => 0, 'units' => 0, 'questions' => 0];
+            $t['levels'] += (int)($st['levels'] ?? 0); $t['units'] += (int)($st['units'] ?? 0); $t['questions'] += (int)($qs[$id] ?? 0); unset($t);
+        }
+    }
+    return $T;
 }
