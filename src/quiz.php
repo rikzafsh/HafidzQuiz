@@ -24,6 +24,7 @@ function loadAttempt($uid, array $in): array {
     return $s->fetch() ?: fail('Sesi kuis tidak ditemukan atau sudah kedaluwarsa.', 404);
 }
 
+function quiz_norm(string $s): string { return mb_strtoupper(preg_replace('/\s+/u', '', $s)); }   // normalisasi jawaban ketikan (soal 'type')
 function quiz_check(array $u, array $in): array {   // periksa satu jawaban (atau satu pasangan pada soal pencocokan) di server
     $at = loadAttempt($u['id'], $in); if ($at['finished']) fail('Sesi sudah selesai.', 409);
     $Q = json_decode($at['qjson'], true); $S = json_decode($at['sjson'], true); $qi = (int)($in['qi'] ?? -1);
@@ -38,8 +39,9 @@ function quiz_check(array $u, array $in): array {   // periksa satu jawaban (ata
         else { $s['tries']++; $s['miss'] = true; $hearts--; }
         $s['ua'] = ['kesalahan' => $s['tries']]; $s['last'] = $s['tries'] === 0;
     } else {
-        $ans = $in['answer'] ?? null; $ok = $q['t'] === 'fill' ? ($ans === $q['ans']) : ((string)$ans === $q['ans']);
-        $s['tries']++; $s['ua'] = $ans; $s['last'] = $ok;
+        $ans = $in['answer'] ?? null;
+        $ok = $q['t'] === 'fill' ? ($ans === $q['ans']) : ($q['t'] === 'type' ? (quiz_norm((string)$ans) === quiz_norm($q['ans'])) : ((string)$ans === $q['ans']));   // 'type' = jawaban diketik: huruf besar, tanpa spasi
+        $s['tries']++; $s['ua'] = is_string($ans) ? mb_substr($ans, 0, 200) : $ans; $s['last'] = $ok;
         if ($ok) $s['done'] = true; else { $s['miss'] = true; $hearts--; }
     }
     $done = $s['done']; $tries = $s['tries']; unset($s);

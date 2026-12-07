@@ -1,0 +1,11 @@
+{
+ "morse": "Kode yang menyampaikan huruf, angka, dan tanda lewat rangkaian bunyi pendek (di) dan panjang (dah). Dipakai sejak masa telegraf.",
+ "di": "Bunyi pendek dalam Morse (titik). Lamanya satu satuan.",
+ "dah": "Bunyi panjang dalam Morse (garis). Lamanya tiga satuan, tiga kali panjang \"di\".",
+ "wpm": "Kata per menit, ukuran kecepatan Morse. Satu kata acuan (PARIS) bernilai 50 satuan waktu.",
+ "kecepatan efektif": "Kecepatan keseluruhan sesudah jeda antarhuruf dan antarkata dihitung. Bila lebih rendah dari kecepatan huruf, jedanya dilebarkan.",
+ "farnsworth": "Cara belajar Morse: huruf dibunyikan cepat, tetapi jeda antarhuruf dilebarkan. Jeda itu dirapatkan bertahap sampai kecepatan normal.",
+ "satuan": "Lamanya satu \"di\". Dari satuan ini, \"dah\" = 3 satuan, jeda dalam huruf = 1, antarhuruf = 3, antarkata = 7 (pada kecepatan normal).",
+ "telegraf": "Alat pengirim pesan lewat kabel dengan bunyi atau denyut listrik, sebelum telepon umum dipakai.",
+ "kelompok huruf": "Beberapa huruf berurutan tanpa makna, dipakai untuk melatih telinga agar tidak menebak kata."
+}

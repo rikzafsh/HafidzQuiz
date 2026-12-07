@@ -289,3 +289,15 @@ a.btn,.pact .btn{display:flex;align-items:center;justify-content:center;gap:10px
 .intro .foot .btn{max-width:420px}
 .ctx.sm{white-space:pre-line}
 .pbtn.alt{background:var(--soft);color:var(--fg);border-color:var(--line)}
+
+/* Soal bersuara dan jawaban ketikan (course Morse) */
+.abar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px 0 18px}
+.abtn{border:0;border-bottom:4px solid var(--gd);background:var(--g);color:#fff;border-radius:14px;padding:14px 28px;font-weight:800;font-size:18px;cursor:pointer}
+.abtn.alt{background:var(--soft);color:var(--fg);border-bottom-color:var(--line);padding:10px 16px;font-size:14px}
+.abtn.alt.on{background:var(--sel);border-bottom-color:var(--selb)}
+.abtn.play.on{animation:apulse .45s ease-in-out infinite alternate}
+.abtn:disabled{opacity:.5;cursor:not-allowed}
+@keyframes apulse{to{transform:scale(1.06)}}
+.aex{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.aex .abtn small{font-weight:600;opacity:.8}
+.tin{width:100%;box-sizing:border-box;font-size:28px;font-weight:800;letter-spacing:4px;text-align:center;text-transform:uppercase;padding:14px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--bg);color:var(--fg)}
+.tin:focus{outline:0;border-color:var(--selb)}

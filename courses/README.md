@@ -110,6 +110,14 @@ Semua soal punya `t`, `title` (kalimat perintah, teks biasa), dan `full` (teks p
 ```
 Pasangan benar bila `left[l].id === right[r].id` (id harus tipe sama; gunakan int). Tipe soal baru memerlukan perubahan platform (`quiz.js` dan `quiz_check()`), jadi catat di "Kebutuhan platform".
 
+4. **`type`** — jawaban diketik (ditambahkan untuk course Morse)
+```php
+['t'=>'type','ltr'=>true,'title'=>'Dengarkan, lalu ketik hurufnya:','ans'=>'TEAN','full'=>'penjelasan','audio'=>['ev'=>[[0,67],[133,200]],'total'=>333]]
+```
+Server membandingkan `quiz_norm(jawaban) === quiz_norm(ans)` (huruf besar, semua spasi dibuang). Klien menampilkan kolom ketik; Enter memeriksa.
+
+**Soal bersuara** (opsional pada `choice` dan `type`): `'audio' => ['ev' => [[mulai_ms, durasi_ms], ...], 'total' => ms, 'max' => 3]`. Klien menampilkan tombol Putar dan Lambat dan (bila `max` ada) sisa putaran, lalu memutar lewat `Courses.<id>.audio.play(spec, {slow})`. `choice` boleh memuat `'optAudio' => [spec, spec, ...]` (satu per opsi); memilih opsi memutar bunyinya. Jangan menaruh jawaban dalam bentuk teks pada `audio`.
+
 ### Hook `finish`
 ```php
 function <id>_finish(array $u, array $attempt, int $benarPercobaanPertama, int $totalSoal): array
@@ -157,6 +165,7 @@ Courses.<id> = {
   statCards: (s, card) => [card('check', s.x, 'Label')],   // opsional; s = hasil hook profile; card(ikon, nilai, label, kelas?, sub?)
   achievements: s => [{icon:'book', title:'', steps:[1,5,10], text:n=>`...${n}`, val:()=>s.x}],   // opsional
   summary: s => 'teks',                            // opsional: ringkasan di "Kursus saya"
+  audio: { play(spec, {slow}), stop(), ready() },  // opsional: pemutar bunyi untuk soal bersuara (course Morse)
   profileActions: () => [],                        // opsional: tombol tambahan di profil
 };
 ```
@@ -293,7 +302,7 @@ Courses.contoh = {
 Bila course memerlukan tipe soal baru, ikon, gaya CSS, atau kolom basis data baru, tulis di akhir jawaban satu bagian "Kebutuhan platform" yang menjelaskan apa dan mengapa; **jangan** mengubah berkas platform di percakapan course.
 
 ## 10. Hal yang tidak ada di platform (jangan berasumsi)
-Tidak ada pustaka UI, bundler, atau modul ES; tidak ada tipe soal selain `choice/fill/match`; tidak ada unggah berkas oleh pengguna; tidak ada pemberitahuan push.
+Tidak ada pustaka UI, bundler, atau modul ES; tidak ada tipe soal selain `choice/fill/match/type`; tidak ada unggah berkas oleh pengguna; tidak ada pemberitahuan push.
 
 ## 11. Menguji
 Tanpa proyek, kode course hanya bisa diperiksa secara statis (bagian 8). Untuk menjalankannya, unggah **zip proyek** (±95 KB) ke percakapan itu: ekstrak, letakkan berkas course, lalu `php -S localhost:8000` dan buka `app.php`. Pengujian API dapat memakai `curl` (`register` → `course_enroll` → `quiz` → `check` → `finish`).

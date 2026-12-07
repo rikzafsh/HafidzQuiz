@@ -3,14 +3,14 @@
 Aplikasi web berbentuk kuis ala Duolingo untuk **menghafal Al-Qur'an**. Responsif (PC dan HP), memakai akun pengguna untuk menyimpan XP dan capaian, dan dirancang agar course lain (hafalan matan manzumah, syair, belajar aksara) bisa ditambahkan nanti. Aplikasi bersifat **multi-kursus**: pengguna dapat mengikuti beberapa kursus sekaligus dan berpindah di antaranya. Saat ini ada tiga kursus: **Tahfidz** (hafalan Al-Qur'an, siap dipelajari), **Pawukon** (kalender Jawa: saptawara, pancawara, weton, sadwara, wuku; siap dipelajari), dan **Tuḥfatulaṭfāl** (hafalan matan manzumah, masih berstatus *segera hadir*).
 
 > Dokumen ini dan `knowledge.md` diperbarui setiap ada permintaan baru.
-> Terakhir diperbarui: 2 Desember 2026.
+> Terakhir diperbarui: 7 Desember 2026.
 
 ---
 
 ## Daftar isi
 
 1. [Fitur](#fitur)
-2. [Kursus (multi-course)](#kursus-multi-course) — termasuk [Pawukon](#kursus-pawukon) dan pencapaian lintas kursus
+2. [Kursus (multi-course)](#kursus-multi-course) — termasuk [Pawukon](#kursus-pawukon), [Morse](#kursus-morse), dan pencapaian lintas kursus
 3. [Struktur belajar](#struktur-belajar) — kursus Tahfidz
 4. [Jenis soal](#jenis-soal)
 5. [Hadiah, nyawa, dan aturan skor](#hadiah-nyawa-dan-aturan-skor)
@@ -113,6 +113,23 @@ Belajar kalender Jawa lewat soal pendek. Section 1 ("Hari, Pasaran, dan Paringke
 
 ---
 
+## Kursus Morse
+
+Kursus `morse` (id `morse`, kategori `sandi` dan `keterampilan`) melatih **telinga dan refleks**, bukan hafalan titik-garis. Rancangannya ada di dokumen "Rancangan Course Morse"; yang sudah diimplementasikan baru **tahap 1 (Section 1: Huruf)**. Bagian lain tercantum di "Batasan dan rencana".
+
+- **Metode**: bunyi dulu, bentuk kemudian; huruf selalu dibunyikan 18 wpm, jeda antarhuruf dilebarkan di awal (Farnsworth, kecepatan efektif 5 sampai 11 wpm) lalu dirapatkan bertahap. Ritme dilafalkan "di-dah" (titik terakhir "dit"), bukan "titik garis".
+- **Section 1 "Huruf"**: unit inti 101 E T A N · 102 M I O R · 103 S U D K · 104 G W H L · 105 F B P V · 106 C J Q · 107 X Y Z (masing-masing 6 level) dan 108 Ulasan Huruf (4 level, opsional). Total 8 unit, 46 level. Urutan huruf mengikuti kontras bunyi, bukan abjad; huruf yang mudah tertukar dipisah ke unit berbeda.
+- **Level unit huruf**: 1 kenali huruf baru (dengar → pilih) · 2 huruf dan ritmenya (pilih bunyi, pasangkan) · 3 huruf baru dan lama · 4 kelompok 2–3 huruf (pilih, ketik) · 5 kelompok 3–5 huruf dan kata nyata, jeda lebih rapat · 6 ujian 15 soal (≥80%).
+- **Soal** (`courses/morse/gen.php`): `dengar` (bunyi → pilih huruf), `ritme` (huruf → pilih salah satu dari tiga bunyi), `pasang` (huruf ↔ "di-dah"), `grup` (bunyi beberapa huruf → pilih urutan), `salin` (bunyi → **ketik**), `kata` (bunyi kata → ketik; kata dari `data/morse/kata.json`, hanya yang hurufnya sudah dipelajari). Pengecoh dipilih dari huruf yang sudah dipelajari dan bunyinya paling dekat (jarak edit pola + tabel pasangan rawan S/H, U/V, B/D, G/Q, K/R, A/N, M/O).
+- **Bunyi**: server mengirim jadwal `[[mulai_ms, durasi_ms], ...]` (bukan teks huruf); klien membangkitkan nada sinus 650 Hz dengan Web Audio dan menjadwalkannya pada jam `AudioContext`. Tombol **Putar** dan **Lambat** (×1,6, tersimpan di `localStorage`); soal diputar otomatis sekali. **Ujian dan tes lompat**: bunyi utama paling banyak 3 putaran (putar pertama + 2 ulang).
+- **Mengetik jawaban**: tipe soal `type`; server menormalkan (huruf besar, spasi diabaikan). Enter memeriksa; Enter pada kolom kosong memutar ulang bunyi.
+- **Pengantar**: tampil sekali per level (unit 101: level 1, 3, 5; unit lain: level 1; ulasan: level 1), dengan tombol contoh bunyi. Hint `[[istilah]]` dari `data/morse/kamus.json` (morse, di, dah, wpm, farnsworth, ...).
+- **Aturan umum** sama dengan Pawukon: 4 lesson per level, buka-kunci berurutan, chest setelah level 4, tes lompat 25 soal semua benar (hanya di dalam section, tidak ke unit pertama dan tidak ke ulasan), ulasan opsional.
+- **Pencapaian course**: Pendengar Pertama (level selesai), Alfabet Lengkap (unit huruf selesai).
+- **Perubahan platform** untuk Morse: tipe soal `type` (`src/quiz.php`: `quiz_norm`, `quiz_check`), bidang `audio` dan `optAudio` pada soal `choice` serta tombol putar dan kolom ketik di `assets/js/quiz.js`, gaya `.abar` `.abtn` `.tin` di `assets/css/app.css`. Pemutar bunyi disediakan modul course lewat `Courses.<id>.audio = { play(spec, {slow}), stop(), ready() }`.
+
+---
+
 ## Struktur belajar
 
 > Bagian ini sampai **Mushaf** menjelaskan kursus **Tahfidz**.
@@ -188,6 +205,13 @@ Catatan:
 - Kata yang memuat tanda khusus di luar harakat standar dilewati oleh soal `irab` dan `mirip`. Bila tidak ada kata yang cocok, soal otomatis diganti tipe lain.
 - Jumlah soal per lesson: `8 + floor(jumlah_ayat/10)`, maksimal 12. Ujian akhir dan lesson ke-4 level ulasan: 15 soal.
 - Soal yang dijawab salah diulang di akhir sesi dan tidak mendapat kredit percobaan pertama.
+
+### Tipe soal tambahan (course Morse)
+
+Selain `choice`, `fill`, dan `match`, platform mengenal:
+
+- **`type`**: jawaban diketik. Server membandingkan `quiz_norm(jawaban)` (huruf besar, semua spasi dibuang) dengan `quiz_norm(ans)`. Klien menampilkan kolom ketik besar; Enter memeriksa.
+- **Soal bersuara**: `choice` dan `type` boleh memuat `audio: {ev: [[mulai_ms, durasi_ms], ...], total, max?}`. Klien menampilkan tombol Putar dan Lambat (dan sisa putaran bila `max` ada) dan memutar bunyinya lewat `Courses.<id>.audio.play`. `choice` boleh memuat `optAudio` (satu jadwal per opsi): memilih opsi memutar bunyinya.
 
 ### Keyboard
 
@@ -306,6 +330,14 @@ HafidzQuiz/
 │   │   ├── units.php           Section/unit/level, buka-kunci, chest, lompat, hasil sesi
 │   │   ├── handlers.php        Aksi API + hook finish, profile, stats
 │   │   └── tools/uji_soal.php  Uji otomatis generator (jawaban diperiksa dengan simulasi hari demi hari)
+│   ├── morse/                  Kursus Morse (tahap 1: huruf)
+│   │   ├── course.php          Manifest (categories: sandi, keterampilan)
+│   │   ├── data.php            Pola ITU, lafal "di-dah", huruf tiap unit, pengecoh, jadwal bunyi (Farnsworth), bank kata
+│   │   ├── gen.php             Pembuat soal: dengar, ritme, pasang, grup, salin, kata
+│   │   ├── intro.php           Pengantar per unit dan level (dengan contoh bunyi)
+│   │   ├── units.php           Section/unit/level, buka-kunci, chest, lompat, kecepatan efektif, hasil sesi
+│   │   ├── handlers.php        Aksi API + hook finish, profile, stats
+│   │   └── tools/uji_soal.php  Uji otomatis generator (bunyi diterjemahkan balik oleh dekoder bebas)
 │   └── tuhfatulatfal/
 │       └── course.php          Manifest (status draft)
 │
@@ -318,6 +350,7 @@ HafidzQuiz/
 │       ├── shell.js            Menu, bilah atas, pemilih kursus, katalog, layar masuk, profil
 │       ├── boot.js             Titik masuk
 │       └── courses/
+│           ├── morse.js        Modul klien Morse (peta, pengantar, pemutar bunyi Web Audio)
 │           ├── pawukon.js      Modul klien Pawukon (peta bersection, pengantar); memakai nodeSvg/chestSvg dari tahfidz.js
 │           ├── tahfidz.js      Modul klien Tahfidz (daftar juz, peta belajar, Mushaf)
 │           └── tuhfatulatfal.js  Modul klien Tuḥfatulaṭfāl ("segera hadir")
@@ -326,6 +359,7 @@ HafidzQuiz/
 │   ├── {1..114}.json           Teks ayat per surah (dari repo asli)
 │   ├── thumn.json · thumn.csv  Titik awal 480 thumn (dibaca aplikasi · sumber yang diedit)
 │   ├── mushaf.json · Mushaf_Page_Division.xlsx   Pembagian halaman mushaf (dibaca aplikasi · sumber yang diedit)
+│   ├── morse/kata.json · kamus.json   Bank kata Indonesia (huruf besar) untuk soal kata · penjelasan istilah hint Morse
 │   └── pawukon/kamus.json      Penjelasan istilah untuk hint (selumbari, tulat, tubin, modulo, neptu, selapan, ...)
 └── storage/                    Dibuat otomatis: hafidz.sqlite, surah_names.json, .htaccess
 ```
@@ -517,6 +551,8 @@ Multi-kursus diuji dengan database format lama (migrasi tanpa kehilangan data), 
 
 Pawukon diuji dengan `courses/pawukon/tools/uji_soal.php` (±23.000 soal per putaran (termasuk uji jendela wuku); tiap jawaban dihitung ulang dengan simulasi hari demi hari; opsi dan pasangan tidak ganda; tidak ada soal kembar dalam satu sesi), uji API lengkap (buka-kunci berurutan dan ditegakkan di server, level 1 sampai ujian akhir semua unit, ujian <80% gagal, chest 4/7/10 sekali per chest, penguncian Section 2 sampai Section 1 selesai, tes lompat di Section 2, batas angka soal hari (selisih ≤ 4 siklus + sisa; selapan 35a ± b), tes lompat berhasil dan gagal, unit ulasan, penghitung kategori, migrasi dari database format lama), regresi Tahfidz (dengan ayat tiruan), dan alur browser di layar 390px dan 1100px (daftar, tambah kursus, peta, pengantar, soal, hasil, profil, hint hover dan ketuk).
 
+Morse diuji dengan `courses/morse/tools/uji_soal.php` (±20.000 soal per putaran; **bunyi diterjemahkan balik** oleh dekoder bebas dari jadwal dan dibandingkan dengan jawaban; tabel pola ITU diketik ulang terpisah; kecepatan efektif Farnsworth dihitung ulang dari jadwal untuk 5, 7, 9, 11, dan 18 wpm; huruf soal hanya dari huruf yang sudah dipelajari; batas 3 putaran hanya pada ujian dan tes lompat); uji API (buka-kunci, 403/404 dari server, kunci jawaban tidak bocor, jawaban ketikan huruf kecil dan berspasi diterima, chest, ujian, tes lompat, ulasan, profil) dan uji browser (HP 390 px dan PC; `AudioContext` dipalsukan sehingga jadwal nada, tombol Putar/Lambat/spasi, batas putaran, dan kolom ketik terverifikasi). Belum diuji: bunyi di speaker atau earphone sungguhan (kenyamanan nada dan jeda) dan perangkat iOS.
+
 Belum diuji: data ayat asli lengkap (114 surah) di dalam aplikasi, seret-lepas di layar sentuh asli, Safari dan Firefox, serta hosting sebenarnya.
 
 ---
@@ -525,4 +561,5 @@ Belum diuji: data ayat asli lengkap (114 surah) di dalam aplikasi, seret-lepas d
 
 - Pemenggalan baris mushaf (15 baris per halaman) dan perombakan aturan pembagian Hizb/Juz menunggu arahan pengguna; sheet topik dan tema di Excel belum dipakai.
 - **Tuḥfatulaṭfāl** baru berupa kerangka (status draft, halaman "segera hadir"); materi dan format belajarnya menunggu detail teknis dari pengguna. Rencana kursus lain: syair dan aksara, dengan pembuat soalnya sendiri di atas kerangka kursus yang sama.
+- **Morse**: tahap 1 (Section 1 Huruf) selesai. Berikutnya: Section 2 Angka dan tanda baca (201–205), Section 3 Kata dan pesan (301–306), dan Section 4 Kirim Morse (401–405; menjawab dengan menekan tombol, server menerjemahkan kejadian tekan). Keputusan terbuka (urutan huruf, 18 atau 15 wpm, kata Inggris, prasyarat Section 4, syarat tes lompat, batas putar ulang, mode senyap) tercantum di dokumen rancangan.
 - Ide berikutnya: mode review untuk ayat yang sering salah, audio murottal per ayat, tata letak peta di samping untuk PC, toko untuk membelanjakan dirham, papan peringkat.

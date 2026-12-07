@@ -28,11 +28,29 @@ async function session(unit, level, lesson, juz, kind = 'Thumn', opts = {}) {
     row.append(mkBtn('easy', 'zzz', 'Terlalu mudah'), mkBtn('hard', 'mountain', 'Terlalu sulit'), rep);
     return row;
   };
+  // Soal bersuara: q.audio = {ev:[[mulai_ms,durasi_ms],...], total, max?}. Pemutarnya disediakan modul course (Courses.<id>.audio = {play(spec,{slow}), stop()}).
+  const AU = () => Courses[me?.course]?.audio;
+  const slowOn = () => store.get('hq_slow') === '1';
+  const audioBar = q => {
+    const spec = q.audio; let plays = 0;
+    const info = el('small', { class: 'mut' }), playBtn = el('button', { class: 'abtn play', type: 'button' }, '▶ Putar');
+    const slowBtn = el('button', { class: 'abtn alt' + (slowOn() ? ' on' : ''), type: 'button', 'aria-pressed': slowOn() ? 'true' : 'false', onclick: () => {
+      store.set('hq_slow', slowOn() ? '0' : '1'); slowBtn.classList.toggle('on', slowOn()); slowBtn.setAttribute('aria-pressed', slowOn() ? 'true' : 'false'); } }, 'Lambat');
+    const refresh = () => { info.textContent = spec.max ? `Sisa putaran: ${Math.max(0, spec.max - plays)}` : ''; };
+    const play = async () => {
+      const A = AU(); if (!A) return toast('Pemutar bunyi belum tersedia.');
+      if (spec.max && plays >= spec.max) return toast('Batas putaran untuk soal ini sudah habis.');
+      plays++; refresh(); playBtn.classList.add('on');
+      try { await A.play(spec, { slow: slowOn() }); } catch (e) { toast(e.message); } finally { playBtn.classList.remove('on'); }
+    };
+    playBtn.addEventListener('click', play); refresh();
+    return { node: el('div', { class: 'abar' }, playBtn, slowBtn, info), play, auto: () => { if (AU()?.ready?.()) play(); } };
+  };
   const next = () => { upd(); queue.length ? ask(queue[0]) : finish(); };
   const judge = (q, res, label) => {   // res = hasil pemeriksaan dari server
     q.full = res.full ?? q.full; hearts = res.hearts; const c = res.ok;
     if (c) { done++; if (!q.miss) run++; else run = 0; queue.shift(); } else { q.miss = true; run = 0; queue.push(queue.shift()); }
-    upd(); body.querySelectorAll('button').forEach(b => b.disabled = true);
+    upd(); AU()?.stop?.(); body.querySelectorAll('button,input').forEach(b => b.disabled = true);
     const go = () => hearts <= 0 ? lose() : next();
     foot.replaceChildren(el('div', { class: 'fb ' + (c ? 'good' : 'bad') }, el('b', {}, label || (c ? 'Benar!' : 'Kurang tepat')),
       q.ltr ? el('div', { class: 'ctx sm' }, hintify(q.full)) : el('div', { class: 'ayat sm', dir: 'rtl' }, q.full), fbRow(q, c),
@@ -47,19 +65,23 @@ async function session(unit, level, lesson, juz, kind = 'Thumn', opts = {}) {
       try { judge(q, await api('check', { attempt, qi: q.i, answer: ua() })); } catch (e) { btn.disabled = false; toast(e.message); } finally { busy = false; }
     } }, 'Periksa'); btn.disabled = true;
     const title = el('p', { class: 'qt' }, hintify(q.title));
+    const ab = q.audio ? audioBar(q) : null;   // tombol putar untuk soal bersuara (choice dan type)
     if (q.t === 'choice') {
       let sel = null; ua = () => sel;
       const show = q.tokens ? el('div', { class: 'ayat', dir: 'rtl' }, q.tokens.map((w, i) => [el('span', { class: i === q.mark ? 'mk' : '' }, w), ' ']))
         : q.show ? (q.ltr ? el('div', { class: 'ctx' }, hintify(q.show)) : el('div', { class: 'ayat', dir: 'rtl' }, q.show)) : '';
       const os = q.opts.map((o, i) => el('button', { class: 'opt ' + q.mode, dir: q.mode === 'ar' ? 'rtl' : null,
-        onclick: () => { sel = o; os.forEach(x => x.classList.remove('sel')); os[i].classList.add('sel'); btn.disabled = false; } },
-        el('span', { class: 'kn' }, i + 1), q.mode === 'har' ? '◌' + o : o));
-      body.replaceChildren(title, show, el('div', { class: 'opts ' + q.mode }, os),
-        el('p', { class: 'hint' }, `Tekan 1–${os.length} atau tombol panah untuk memilih · Enter untuk memeriksa`));
+        onclick: () => { sel = o; os.forEach(x => x.classList.remove('sel')); os[i].classList.add('sel'); btn.disabled = false;
+          if (q.optAudio) AU()?.play(q.optAudio[i], { slow: slowOn() }).catch(e => toast(e.message)); } },   // opsi bersuara: memilih sekaligus memutar bunyinya
+        el('span', { class: 'kn' }, i + 1), q.optAudio ? '▶ ' : '', q.mode === 'har' ? '◌' + o : o));
+      body.replaceChildren(title, show, ab ? ab.node : '', el('div', { class: 'opts ' + q.mode }, os),
+        el('p', { class: 'hint' }, `Tekan 1–${os.length} atau tombol panah untuk memilih · Enter untuk memeriksa` + (ab ? ' · Spasi memutar ulang' : '')));
+      if (ab) setTimeout(ab.auto, 300);
       const cols = q.mode === 'ar' ? 1 : 2;
       keys = e => {
         const k = e.key;
         if (k === 'Enter') { e.preventDefault(); if (!e.repeat && !btn.disabled) btn.click(); }
+        else if (k === ' ' && ab) { e.preventDefault(); if (!e.repeat) ab.play(); }
         else if (/^[1-9]$/.test(k) && +k <= os.length) { e.preventDefault(); os[k - 1].click(); }
         else if (k.startsWith('Arrow')) {
           e.preventDefault();
@@ -68,6 +90,14 @@ async function session(unit, level, lesson, juz, kind = 'Thumn', opts = {}) {
           os[c < 0 ? 0 : (c + dl + n) % n].click();
         }
       };
+    } else if (q.t === 'type') {   // jawaban diketik (huruf besar, spasi diabaikan server); Enter pada kolom kosong = putar ulang
+      const inp = el('input', { class: 'tin', type: 'text', autocomplete: 'off', autocapitalize: 'characters', autocorrect: 'off', spellcheck: 'false', maxlength: 60, 'aria-label': 'Jawabanmu', placeholder: 'Ketik di sini' });
+      ua = () => inp.value;
+      inp.addEventListener('input', () => { inp.value = inp.value.toUpperCase(); btn.disabled = !inp.value.trim(); });
+      inp.addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); if (e.repeat) return; if (!inp.value.trim()) ab?.play(); else if (!btn.disabled) btn.click(); });
+      body.replaceChildren(title, ab ? ab.node : '', inp, el('p', { class: 'hint' }, 'Enter memeriksa · Enter pada kolom kosong memutar ulang'));
+      keys = e => { if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) { if (!inp.value.trim()) ab?.play(); else if (!btn.disabled) btn.click(); } } };   // fokus di luar kolom
+      setTimeout(() => { inp.focus({ preventScroll: true }); ab?.auto(); }, 300);
     } else if (q.t === 'match') {
       // Kolom KIRI = akhir ayat / nomor ayat (tombol 1-5), kolom KANAN = awal ayat (tombol Q W E R T). Tiap pasangan diperiksa server.
       const rtl = q.rmode === 'ar';

@@ -3,7 +3,7 @@
 Catatan semua informasi, pengetahuan, kebutuhan, dan keputusan yang diberikan pengguna selama pengembangan HafidzQuiz. Dipakai sebagai ingatan proyek: siapa pun (atau sesi berikutnya) yang melanjutkan pengembangan bisa memahami *mengapa* aplikasi dibuat begini.
 
 > **Aturan pemeliharaan:** setiap kali pengguna meminta sesuatu, dokumen ini dan `README.md` diperbarui (permintaan baru dicatat di bagian 11, informasi baru masuk ke bagian yang sesuai, pertanyaan yang terjawab dipindahkan dari bagian 9).
-> Terakhir diperbarui: 2 Desember 2026 (setelah permintaan P27).
+> Terakhir diperbarui: 7 Desember 2026 (setelah permintaan P29).
 
 **Cara membaca:** bagian 1–7 adalah sumber kebenaran dari pengguna. Bagian 8 berisi asumsi Claude yang **belum dikonfirmasi** dan boleh diubah kapan saja. Rujukan `[P#]` mengarah ke riwayat permintaan di bagian 11.
 
@@ -156,6 +156,12 @@ Kursus baru **Pawukon** (kalender Jawa). Semua poin di bawah berasal dari penggu
 
 ---
 
+### 4.12 Kursus Morse [P28–P29]
+Kursus baru **Morse**. Poin pengguna (P28): rancangan alur belajar; **jawaban boleh diketik** ("Ya"); **mengirim Morse** (menekan tombol) sebagai cara menjawab diinginkan nanti, tidak dari tahap awal; **ejaan umum**, tidak khusus Pramuka atau radioamatir. Lalu "Silakan buat rancangannya" (dibuat sebagai dokumen "Rancangan Course Morse – HafidzQuiz") dan "Lanjutkan" (P29: implementasi tahap 1).
+- **Rancangan** (disetujui secara umum): 4 section, 24 unit. Section 1 Huruf (101–107 inti, 108 ulasan), Section 2 Angka dan tanda baca (201–205), Section 3 Kata dan pesan (301–306), Section 4 Kirim Morse (401–405). Prinsip: bunyi dulu bukan bentuk, huruf cepat dan jeda panjang (Farnsworth), huruf baru sedikit demi sedikit, huruf lama terus kembali.
+- **Tahap 1 (diimplementasikan di P29)**: Section 1 saja, 8 unit dan 46 level; urutan huruf E T A N / M I O R / S U D K / G W H L / F B P V / C J Q / X Y Z. Kecepatan huruf 18 wpm, efektif 5 sampai 11 wpm. Enam jenis soal (dengar, ritme, pasang, grup, salin, kata). Ujian dan tes lompat membatasi bunyi utama 3 putaran.
+- **Perubahan platform**: tipe soal `type`, bidang `audio` dan `optAudio`, pemutar bunyi per course (`Courses.<id>.audio`), gaya tombol putar dan kolom ketik.
+
 ## 5. Preferensi visual dan referensi
 
 | Referensi dari pengguna | Yang diambil |
@@ -269,6 +275,7 @@ Tujuh pertanyaan dari versi sebelumnya sudah dijawab pengguna di P18 dan dipinda
 - **C.** Fitur yang memakai Sheet2 (topik/subtopik) dan Sheet3 (tema).
 - **D.** Detail teknis course **Tuḥfatulaṭfāl** (materi matan, format belajar, tipe soal, struktur unit/level) [P19].
 - **E.** Isi Section 2 dan seterusnya dari Pawukon (mis. wuku) dan aturan buka-kunci antarsection (baru diuji untuk Section 1) [P24].
+- **G.** Keputusan terbuka course Morse (asumsi Claude dipakai sampai pengguna menentukan lain): urutan huruf (dipakai: kontras bunyi; alternatif Koch), kecepatan huruf 18 atau 15 wpm, kata Inggris di Section 3, prasyarat Section 4 (cukup Section 1), syarat tes lompat (benar semua; alternatif satu salah diizinkan), batas putar ulang di ujian (3 putaran total), mode senyap (isyarat visual dan getar, opsional) [P28].
 - **F.** Kategori untuk Tahfidz dan Tuḥfatulaṭfāl (menentukan apakah Tuḥfatulaṭfāl ikut menaikkan Penjaga Budaya), subjudul/deskripsi katalog Pawukon, dan apakah ikon/warna Pawukon sesuai [P24].
 
 ---
@@ -348,6 +355,8 @@ Paket npm `quran-meta` (daftar rub dan halaman mushaf Hafs) dan data hizb dari Q
 | P25 | Soal mod diberi pengantar dan level sendiri (seperti soal matematika); soal mod pada hari dibuat mudah dihitung di kepala (x = 7a ± b, a < 5, b < 4); menjawab "jadikan unit pertama saja" | Unit Hitung Sisa (6 level) ditambahkan sebagai unit pertama, nomor unit disusun ulang, soal hari dibatasi, penjelasan jawaban dan pengantar siklus diganti |
 | P26 | Ubah ejaan: sĕnin, sĕlasa, lĕgi, pahiṅ, wagé, tuṅlé, aryaṅ, wurukuṅ, paniṅron; kapital di awal, lainnya tetap | Ejaan diganti di data, soal, kamus, dan dokumen |
 | P27 | Rancang dan implementasikan Section 2 "Mengenal Wuku" (30 wuku, dua unit nama, 5 wuku per dua level); setuju Unit 3 dan 4; Section 2 terbuka bila Section 1 selesai; minta commit message tiap perubahan | Section 2 diimplementasikan (lihat README); Claude memberi commit message |
+| P28 | Rancang course Morse: alur belajar; jawaban boleh diketik (ya); mengirim Morse nanti, tidak tahap awal; ejaan umum; "Silakan buat rancangannya" | Rancangan dibuat sebagai dokumen (4 section, 24 unit; metode bunyi-dulu dan Farnsworth; tabel tempo, tipe soal, arsitektur, uji, tahap, keputusan terbuka) |
+| P29 | "Lanjutkan" (implementasi tahap 1) | Course Morse tahap 1 diimplementasikan: Section 1 Huruf (8 unit, 46 level), tipe soal `type`, soal bersuara dan pemutar Web Audio, pengantar dengan contoh bunyi, uji generator/API/browser; perubahan platform dicatat di README |
 
 ---
 
