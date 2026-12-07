@@ -84,7 +84,8 @@ function morse_profile(array $u): array {
     $pr = mrProgress($u['id']); $st = morse_stats((int)$u['id']); $lessons = 0;
     foreach ($pr as $k => $_) if (preg_match('/:V\d+\.\d+$/', $k)) $lessons++;
     $angka = count(array_filter(mrCoreUnits(2), fn($id) => mrUnitDone($pr, $id)));   // unit inti Section 2 yang selesai (dasar pencapaian Penyalin Angka)
-    return ['angkaDone' => $angka, 'unitDone' => $st['units'], 'unitTotal' => count(mrUnits()), 'levelDone' => $st['levels'], 'levelTotal' => array_sum(array_column(mrUnits(), 'levels')), 'lessons' => $lessons];
+    $kata = count(array_filter(mrCoreUnits(3), fn($id) => mrUnitDone($pr, $id)));   // unit inti Section 3 yang selesai (pencapaian Penyampai Pesan)
+    return ['kataDone' => $kata, 'angkaDone' => $angka, 'unitDone' => $st['units'], 'unitTotal' => count(mrUnits()), 'levelDone' => $st['levels'], 'levelTotal' => array_sum(array_column(mrUnits(), 'levels')), 'lessons' => $lessons];
 }
 
 // Hook 'stats': level dan unit selesai (dasar pencapaian Pakar Kalender dan Penjaga Budaya).

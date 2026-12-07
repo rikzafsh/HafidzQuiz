@@ -1,0 +1,83 @@
+{
+"prosign": [
+{
+"kode": "AR",
+"arti": "Akhir pesan"
+},
+{
+"kode": "SK",
+"arti": "Selesai, akhir hubungan"
+},
+{
+"kode": "K",
+"arti": "Silakan kirim (giliran Anda)",
+"biasa": true
+},
+{
+"kode": "BT",
+"arti": "Jeda, pemisah bagian"
+},
+{
+"kode": "AS",
+"arti": "Tunggu sebentar"
+},
+{
+"kode": "SOS",
+"arti": "Tanda bahaya"
+}
+],
+"singkatan": [
+{
+"kode": "CQ",
+"arti": "Panggilan untuk siapa saja"
+},
+{
+"kode": "DE",
+"arti": "Dari"
+},
+{
+"kode": "QTH",
+"arti": "Lokasi saya"
+},
+{
+"kode": "QSL",
+"arti": "Pesan diterima"
+},
+{
+"kode": "TNX",
+"arti": "Terima kasih"
+},
+{
+"kode": "OK",
+"arti": "Baik, setuju"
+},
+{
+"kode": "73",
+"arti": "Salam hormat"
+},
+{
+"kode": "88",
+"arti": "Salam sayang"
+},
+{
+"kode": "PSE",
+"arti": "Silakan"
+},
+{
+"kode": "ES",
+"arti": "Dan"
+}
+],
+"tukar": [
+"CQ CQ DE {C} K",
+"{C} DE {D} K",
+"QTH {K}",
+"QSL TNX 73",
+"TNX 73 DE {C}",
+"OK TNX {D}",
+"PSE QSL 73",
+"{C} DE {D} QTH {K} K",
+"CQ DE {C} PSE K",
+"OK 88 73"
+]
+}

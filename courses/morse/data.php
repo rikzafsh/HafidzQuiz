@@ -49,12 +49,19 @@ function mrNear(string $ch, array $pool, int $k): array {   // $k huruf dari $po
 // Satuan "di" = 1200 / wpm ms. Jeda di dalam huruf = 1 satuan. Antarhuruf = 3 satuan jeda, antarkata = 7 satuan jeda. Bila kecepatan efektif < kecepatan huruf,
 // satuan jeda dilebarkan (Farnsworth): t = (60c - 37.2 s) / (19 c s) detik, dengan c kecepatan huruf dan s kecepatan efektif (wpm).
 function mrGapUnit(int $c, int $s): float { return $s >= $c ? 1200 / $c : 1000 * (60 * $c - 37.2 * $s) / (19 * $c * $s); }   // ms
+function mrTokens(string $w): array {   // "<AR>" = prosign (satu "huruf" panjang tanpa jeda antarhuruf); selain itu satu simbol per token
+    preg_match_all('/<[A-Z]+>|./u', $w, $m); return $m[0];
+}
+function mrTokPat(string $tok): ?string {   // pola token; null bila tidak dikenal
+    $P = mrPatterns(); if ($tok[0] === '<') { $o = ''; foreach (str_split(trim($tok, '<>')) as $c) { if (!isset($P[$c])) return null; $o .= $P[$c]; } return $o; }
+    return $P[$tok] ?? null;
+}
 function mrSchedule(string $text, int $c = 18, ?int $s = null): array {   // ['ev' => [[mulai_ms, durasi_ms], ...], 'total' => ms]
-    $s ??= $c; $u = 1200 / $c; $g = mrGapUnit($c, $s); $P = mrPatterns(); $t = 0.0; $ev = []; $words = preg_split('/\s+/', trim($text)); $first = true;
+    $s ??= $c; $u = 1200 / $c; $g = mrGapUnit($c, $s); $t = 0.0; $ev = []; $words = preg_split('/\s+/', trim($text)); $first = true;
     foreach ($words as $w) {
         if (!$first) $t += 7 * $g; $first = false; $fc = true;
-        foreach (preg_split('//u', $w, -1, PREG_SPLIT_NO_EMPTY) as $ch) {
-            if (!isset($P[$ch])) continue; if (!$fc) $t += 3 * $g; $fc = false; $pat = $P[$ch]; $n = strlen($pat);
+        foreach (mrTokens($w) as $tok) {
+            $pat = mrTokPat($tok); if ($pat === null) continue; if (!$fc) $t += 3 * $g; $fc = false; $n = strlen($pat);
             for ($i = 0; $i < $n; $i++) { $d = $pat[$i] === '-' ? 3 * $u : $u; $ev[] = [(int)round($t), (int)round($d)]; $t += $d; if ($i < $n - 1) $t += $u; }
         }
     }
@@ -77,3 +84,12 @@ function mrKamus(): array {
     static $K; if ($K === null) { $K = json_decode((string)file_get_contents(ROOT . '/data/morse/kamus.json'), true) ?: []; }
     return $K;
 }
+
+// Bank Section 3: nama kota/orang, pesan, prosign dan singkatan (data/morse/*.json); semuanya huruf besar dan hanya memakai simbol yang sudah dipelajari.
+function mrJson(string $f): array { static $C = []; return $C[$f] ??= (json_decode((string)file_get_contents(ROOT . "/data/morse/$f.json"), true) ?: []); }
+function mrNames(string $kind = ''): array { $n = mrJson('nama'); return $kind ? ($n[$kind] ?? []) : array_merge($n['kota'] ?? [], $n['orang'] ?? []); }
+function mrMessages(): array { return array_values(array_unique(mrJson('pesan'))); }
+function mrItems(string $kind): array {   // 'prosign' | 'singkatan': [['kode', 'arti', 'tok'(teks untuk bunyi)], ...]
+    return array_map(fn($x) => $x + ['tok' => ($kind === 'prosign' && strlen($x['kode']) > 1) ? '<' . $x['kode'] . '>' : $x['kode']], mrJson('istilah')[$kind] ?? []);
+}
+function mrExchanges(): array { return mrJson('istilah')['tukar'] ?? []; }

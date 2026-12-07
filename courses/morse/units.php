@@ -2,11 +2,12 @@
 // Struktur belajar Morse: section, unit, level, lesson, buka-kunci, chest, tes lompat, dan penerapan hasil sesi (XP, bintang, progres).
 // ID unit = nomor section x 100 + nomor unit. Section 1 Huruf = 101-107 (unit inti: 4+4+4+4+4+3+3 huruf) dan 108 Ulasan (opsional).
 // Section 2 Angka dan tanda baca = 201 (angka 1-5), 202 (angka 6-0), 203 (jam, tanggal, nomor), 204 (tanda baca) dan 205 Ulasan (opsional); terbuka setelah semua unit inti Section 1 selesai.
-// Section 3 (kata dan pesan) dan 4 (kirim Morse) menyusul; fungsi buka-kunci di bawah sudah bekerja lintas section.
+// Section 3 Kata dan pesan = 301 kata pendek (8 level), 302 kata panjang dan nama (8), 303 prosign (6), 304 singkatan (6), 305 pesan (8), 306 Ulasan (4, opsional); terbuka setelah unit inti Section 2 selesai.
+// Section 4 (kirim Morse) menyusul; fungsi buka-kunci di bawah sudah bekerja lintas section.
 // Kunci progres (tabel progress, kolom node): V{level}.{lesson} lesson selesai | C{level} chest terbuka (dirham di kolom stars) | JUMP unit dilompati | I{level} pengantar sudah dilihat.
 function mrProgress($uid): array { return courseProgress((int)$uid, MR); }
 
-function mrSections(): array { return [1 => ['name' => 'Huruf'], 2 => ['name' => 'Angka dan tanda baca']]; }
+function mrSections(): array { return [1 => ['name' => 'Huruf'], 2 => ['name' => 'Angka dan tanda baca'], 3 => ['name' => 'Kata dan pesan']]; }
 function mrUnits(): array {
     return [
         101 => ['kind' => 'huruf', 'name' => 'E T A N', 'levels' => 6, 'sub' => 'Empat huruf pertama'],
@@ -22,6 +23,12 @@ function mrUnits(): array {
         203 => ['kind' => 'jamtel', 'name' => 'Angka Campur', 'levels' => 6, 'sub' => 'Jam, tanggal, nomor telepon'],
         204 => ['kind' => 'tanda', 'name' => 'Tanda Baca', 'levels' => 6, 'sub' => 'Titik, koma, tanya, miring, sama dengan'],
         205 => ['kind' => 'ulasan2', 'name' => 'Ulasan Angka dan Tanda', 'levels' => 4, 'sub' => 'Opsional: angka, tanda, dan huruf'],
+        301 => ['kind' => 'kata1', 'name' => 'Kata Pendek', 'levels' => 8, 'sub' => 'Kata 2–4 huruf sebagai satu irama'],
+        302 => ['kind' => 'kata2', 'name' => 'Kata Panjang dan Nama', 'levels' => 8, 'sub' => 'Kata 5–8 huruf, kota, dan nama orang'],
+        303 => ['kind' => 'prosign', 'name' => 'Prosign', 'levels' => 6, 'sub' => 'AR, SK, K, BT, AS, SOS'],
+        304 => ['kind' => 'singkatan', 'name' => 'Singkatan Umum', 'levels' => 6, 'sub' => 'CQ, DE, QTH, QSL, TNX, 73, 88'],
+        305 => ['kind' => 'pesan', 'name' => 'Pesan Lengkap', 'levels' => 8, 'sub' => 'Kalimat dengan angka dan tanda baca'],
+        306 => ['kind' => 'ulasan3', 'name' => 'Ulasan Kata dan Pesan', 'levels' => 4, 'sub' => 'Opsional: kata, kode, dan pesan'],
     ];
 }
 function mrUnitMeta(int $u): array {
@@ -47,11 +54,28 @@ function mrLevelInfo(string $kind, int $lv): array {   // [judul, penjelasan]
             5 => ['Kalimat pendek', 'Dua kata dengan tanda di tengah dan di ujung.'], 6 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']],
         'ulasan2' => [1 => ['Ulasan angka', 'Kesepuluh angka.'], 2 => ['Ulasan angka dan tanda', 'Angka bercampur tanda baca.'],
             3 => ['Ulasan jam, tanggal, dan tanda', 'Bentuk angka dan kalimat dengan tanda baca.'], 4 => ['Ulasan akhir', 'Huruf, angka, dan tanda dengan jeda lebih rapat.']],
+        'kata1' => [1 => ['Kenali kata pendek', 'Dengar kata 2–3 huruf, lalu pilih katanya.'], 2 => ['Pilih dan ketik', 'Kata 2–4 huruf: pilih, lalu ketik.'], 3 => ['Lebih banyak kata', 'Kata 3–4 huruf; lebih banyak mengetik.'],
+            4 => ['Dengar sebagai irama', 'Ketik kata yang diputar; sesekali dua kata.'], 5 => ['Dua kata', 'Dua kata berurutan; jeda lebih rapat.'], 6 => ['Dua sampai tiga kata', 'Rangkaian kata pendek.'],
+            7 => ['Rangkaian cepat', 'Tiga kata dan kata tunggal bercampur.'], 8 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']],
+        'kata2' => [1 => ['Kata 5–6 huruf', 'Dengar kata lebih panjang, lalu pilih katanya.'], 2 => ['Pilih dan ketik', 'Kata 5–6 huruf: pilih, lalu ketik.'], 3 => ['Kata 5–8 huruf', 'Kata makin panjang; lebih banyak mengetik.'],
+            4 => ['Nama kota dan orang', 'Dengar nama, lalu pilih atau ketik.'], 5 => ['Kata panjang dan nama', 'Kata 7–8 huruf dan nama; jeda lebih rapat.'], 6 => ['Kata dan nama berpasangan', 'Dua kata, termasuk nama.'],
+            7 => ['Rangkaian panjang', 'Dua sampai tiga kata dan nama.'], 8 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']],
+        'prosign' => [1 => ['Kenali tiga prosign', 'Dengar AR, SK, dan K; pilih artinya.'], 2 => ['Prosign dan artinya', 'Pasangkan prosign dengan artinya; pilih bunyi yang benar.'], 3 => ['Keenam prosign', 'Semua prosign bercampur.'],
+            4 => ['Ketik kodenya', 'Dengar prosign, lalu ketik kodenya.'], 5 => ['Prosign di ujung pesan', 'Dengar pesan, pilih prosign penutupnya.'], 6 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']],
+        'singkatan' => [1 => ['Lima singkatan pertama', 'CQ, DE, QTH, QSL, dan TNX: dengar lalu pilih artinya.'], 2 => ['Singkatan dan artinya', 'Pasangkan singkatan dengan artinya.'], 3 => ['Kesepuluh singkatan', 'Semua singkatan bercampur.'],
+            4 => ['Ketik singkatannya', 'Dengar singkatan, lalu ketik.'], 5 => ['Percakapan singkat', 'Ketik pertukaran pesan radio yang singkat.'], 6 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']],
+        'pesan' => [1 => ['Pesan pendek', 'Pesan 3–4 kata; pilih salinan yang benar.'], 2 => ['Pilih dan ketik', 'Pesan pendek: pilih, lalu ketik.'], 3 => ['Mengetik pesan', 'Salin pesan 3–5 kata.'],
+            4 => ['Pesan dengan angka', 'Jam, tanggal, dan jumlah di dalam pesan.'], 5 => ['Pesan lebih panjang', 'Pesan 5–7 kata.'], 6 => ['Pesan dengan tanda baca', 'Koma dan tanda tanya ikut disalin.'],
+            7 => ['Tempo penuh', 'Pesan panjang pada kecepatan hampir normal.'], 8 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']],
+        'ulasan3' => [1 => ['Ulasan kata', 'Kata pendek, kata panjang, dan nama.'], 2 => ['Ulasan prosign dan singkatan', 'Arti dan kode.'], 3 => ['Ulasan pesan', 'Pesan lengkap.'], 4 => ['Ulasan akhir', 'Semuanya, dengan jeda lebih rapat.']],
     ];
     return $T[$kind][$lv];
 }
 function mrIntroLevels(int $u): array { return $u === 101 ? [1, 3, 5] : [1]; }   // level yang punya layar pengantar
-function mrEff(int $u, int $lv): int {   // kecepatan efektif (wpm): jeda dilebarkan di awal (Farnsworth) lalu dirapatkan; kecepatan huruf tetap 18 wpm
+function mrEff(int $u, int $lv): int {
+    if ($u >= 300) {   // Section 3: 301-302 12/14 wpm; 303-306 14/15; pesan level 7-8 hingga 18 wpm (tanpa pelebaran jeda)
+        if ($u === 305 && $lv >= 7) return 18; if ($u <= 302) return $lv >= 5 ? 14 : 12; return ($u === 306 ? $lv >= 4 : $lv >= 5) ? 15 : 14;
+    }   // kecepatan efektif (wpm): jeda dilebarkan di awal (Farnsworth) lalu dirapatkan; kecepatan huruf tetap 18 wpm
     $t = [101 => [5, 7], 102 => [5, 7], 103 => [5, 7], 104 => [7, 9], 105 => [7, 9], 106 => [9, 11], 107 => [9, 11], 108 => [9, 11], 201 => [10, 12], 202 => [10, 12], 203 => [10, 12], 204 => [10, 12], 205 => [10, 12]];
     return $t[$u][(in_array($u, [108, 205], true) ? $lv >= 4 : $lv >= 5) ? 1 : 0];
 }

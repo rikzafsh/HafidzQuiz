@@ -82,6 +82,36 @@ function mrIntro(int $unit, int $lv): ?array {
             ['table' => ['head' => ['Tanda', 'Nama', 'Pola'], 'rows' => array_map(fn($x) => [$x, mrSymName($x), mrDots(mrPat($x))], $P)]],
             ['ul' => ['Angka 1 sampai 5: jumlah di di depan sama dengan nilainya. Angka 6 sampai 9: jumlah dah di depan sama dengan nilai dikurangi 5. Angka 0: lima dah.']]]];
     }
+    $ex = fn(array $T, int $e = 12) => ['audio' => array_map(fn($x) => ['label' => $x, 'sub' => '', 'audio' => mrSchedule($x, 18, $e)], $T)];
+    if ($m['kind'] === 'kata1') return ['title' => 'Mendengar kata', 'blocks' => [
+        ['p' => 'Sekarang kamu mendengar kata utuh. Jangan mengeja huruf satu per satu: kenali irama kata sebagai satu bentuk, seperti mengenali lagu dari nadanya.'],
+        $ex(['ITU', 'ANAK', 'KAMI', 'DUA']),
+        ['ul' => ['Kata pendek biasanya sudah bisa ditebak dari huruf pertama dan panjang iramanya, tetapi tetap simak sampai habis.', 'Pada soal ketik, spasi dan huruf besar atau kecil tidak berpengaruh.', 'Terlalu cepat? Tekan Lambat di soal mana saja.']]]];
+    if ($m['kind'] === 'kata2') return ['title' => 'Kata panjang dan nama', 'blocks' => [
+        ['p' => 'Kata makin panjang, dan mulai ada nama kota dan nama orang. Dengarkan kelompok huruf yang sering muncul bersama (misalnya AN, NG, KA), bukan huruf tunggal.'],
+        $ex(['BANDUNG', 'JAKARTA', 'SITI', 'MAKASSAR']),
+        ['ul' => ['Nama tidak ada di kamus, jadi telingamu yang bekerja: ketik apa yang terdengar.', 'Jika ada huruf yang terlewat, tetap ketik sisanya; setiap jawaban yang salah memberi petunjuk ejaan yang benar.']]]];
+    if ($m['kind'] === 'prosign') { $I = mrItems('prosign');
+        return ['title' => 'Prosign', 'blocks' => [
+            ['p' => '[[Prosign]] adalah kode pengatur percakapan. Ia dikirim sebagai satu bunyi panjang tanpa jeda antarhuruf, jadi AR bukan "A lalu R" melainkan satu irama: di-dah-di-dah-dit.'],
+            ['table' => ['head' => ['Prosign', 'Arti', 'Pola'], 'rows' => array_map(fn($x) => [$x['kode'], $x['arti'], mrDots(mrTokPat($x['tok']))], $I)]],
+            ['audio' => array_map(fn($x) => ['label' => $x['kode'], 'sub' => $x['arti'], 'audio' => mrSchedule($x['tok'], 18, 14)], $I)],
+            ['ul' => ['AR menutup pesan, SK menutup hubungan, K mempersilakan lawan bicara mengirim.', 'BT berbunyi sama dengan tanda sama dengan (=): dalam pesan ia dipakai sebagai pemisah bagian.', 'K hanyalah huruf K yang dipakai sebagai prosign.']]]]; }
+    if ($m['kind'] === 'singkatan') { $I = mrItems('singkatan');
+        return ['title' => 'Singkatan umum', 'blocks' => [
+            ['p' => 'Pengirim Morse memendekkan kata agar cepat. Daftar ini kecil dan tetap; ia dikirim huruf demi huruf seperti kata biasa.'],
+            ['table' => ['head' => ['Singkatan', 'Arti'], 'rows' => array_map(fn($x) => [$x['kode'], $x['arti']], $I)]],
+            ['audio' => array_map(fn($x) => ['label' => $x['kode'], 'sub' => $x['arti'], 'audio' => mrSchedule($x['tok'], 18, 14)], array_slice($I, 0, 5))],
+            ['ul' => ['CQ dipakai untuk memanggil siapa saja yang mendengar; DE berarti "dari" dan diikuti tanda panggilan pengirim.', 'Kode berawalan Q (QTH, QSL) adalah singkatan baku, bukan kata biasa.', 'Tanda panggilan berupa huruf dan angka, misalnya YB1ABC.']]]]; }
+    if ($m['kind'] === 'pesan') return ['title' => 'Pesan lengkap', 'blocks' => [
+        ['p' => 'Pesan nyata berisi kata, angka, dan tanda baca. Bacalah artinya sambil mendengar: pesan yang bermakna lebih mudah diingat daripada deretan huruf.'],
+        ['audio' => [['label' => 'JEMPUT SAYA JAM 1500.', 'sub' => 'Contoh pesan', 'audio' => mrSchedule('JEMPUT SAYA JAM 1500.', 18, 14)], ['label' => 'RAPAT DIMULAI 0900.', 'sub' => 'Contoh pesan', 'audio' => mrSchedule('RAPAT DIMULAI 0900.', 18, 14)]]],
+        ['ul' => ['Pada soal pilih, pengecoh hanya berbeda satu kata, satu angka, atau urutan: simak sampai akhir.', 'Pada soal ketik, ketik tanda baca juga, spasi boleh dilewati.', 'Level terakhir mendekati kecepatan penuh (18 wpm).']]]];
+    if ($m['kind'] === 'ulasan3') return ['title' => 'Ringkasan kata dan pesan', 'blocks' => [
+        ['p' => 'Ulasan ini opsional dan tidak menahan unit lain. Jawablah dari bunyi.'],
+        ['table' => ['head' => ['Prosign', 'Arti'], 'rows' => array_map(fn($x) => [$x['kode'], $x['arti']], mrItems('prosign'))]],
+        ['table' => ['head' => ['Singkatan', 'Arti'], 'rows' => array_map(fn($x) => [$x['kode'], $x['arti']], mrItems('singkatan'))]],
+        ['ul' => ['Prosign dikirim tanpa jeda antarhuruf; singkatan dikirim huruf demi huruf.']]]];
     $N = mrNewLetters($unit); if (!$N) return null;
     return ['title' => 'Huruf baru: ' . implode(' ', $N), 'blocks' => [
         ['p' => 'Dengarkan tiap huruf dulu, lalu hafalkan iramanya.'], mrLetterTable($N), mrLetterAudio($N), ['ul' => mrUnitTips($unit)]]];

@@ -63,7 +63,7 @@ function mrGenGrup(array $p): array {   // bunyi beberapa simbol -> pilih urutan
     return [mrChoiceQ('grup', 'Dengarkan kelompok ' . ($n ?: 'simbol') . ' ini, lalu pilih urutan yang benar:', $ans, $opts, 'Urutannya: ' . $ans . '  —  ejaan: ' . mrSpell($txt), ['audio' => mrAudio($txt, $p['u'], $p['lv'])]), "g|$txt"];
 }
 function mrGenSalin(array $p, bool $word = false): array {   // bunyi -> ketik (kelompok simbol atau kata)
-    if ($word) { $W = mrWordsFor(mrLettersOnly($p['all'])); if (!$W) return mrGenSalin($p, false); $txt = mrPick($W); }
+    if ($word) { $W = $p['words'] ?? mrWordsFor(mrLettersOnly($p['all'])); if (!$W) return mrGenSalin($p, false); $txt = mrPick($W); }
     else { $len = random_int($p['len'][0], $p['len'][1]); $txt = implode('', mrSample($p['pool'], $p['new'], $len)); }
     $n = mrTitleNoun($p); $title = $word ? 'Dengarkan kata ini, lalu ketik kata yang kamu dengar:' : 'Dengarkan kelompok ' . ($n ?: 'simbol') . ' ini, lalu ketik (tanpa spasi):';
     return [mrTypeQ($word ? 'kata' : 'salin', $title, $txt, ($word ? 'Katanya: ' : 'Isinya: ') . $txt . '  —  ejaan: ' . mrSpell($txt), mrAudio($txt, $p['u'], $p['lv'])), ($word ? 'k|' : 's|') . $txt];
@@ -109,6 +109,79 @@ function mrGenTanda(array $p, int $parts): array {   // $parts 1: KATA? ; 2: KAT
     if ($parts === 1) $txt = mrPick($W) . mrPick($P);
     else { $a = mrPick($W); $b = mrPick($W); $m = mrPick($mid); $txt = $a . $m . ($m === ',' ? ' ' : '') . $b . mrPick($end); }
     return [mrTypeQ('tanda', 'Dengarkan, lalu ketik (termasuk tanda bacanya):', $txt, 'Isinya: ' . $txt . '  —  ejaan: ' . mrSpell($txt), mrAudio($txt, $p['u'], $p['lv'])), "t|$txt"];
+}
+
+
+// ---------- Section 3: kata, nama, prosign, singkatan, pesan ----------
+function mrWordsLen(int $min, int $max): array { return array_values(array_filter(mrWords(), fn($w) => strlen($w) >= $min && strlen($w) <= $max)); }
+function mrNearWords(string $w, array $pool, int $k): array {   // $k kata dari $pool yang paling mirip ejaannya (panjang boleh selisih 1)
+    $c = []; foreach ($pool as $x) { if ($x === $w || abs(strlen($x) - strlen($w)) > 1) continue; $c[] = [levenshtein($w, $x) + mt_rand(0, 99) / 100, $x]; }
+    usort($c, fn($a, $b) => $a[0] <=> $b[0]); $n = array_slice(array_column($c, 1), 0, $k + 3); shuffle($n); return array_slice($n, 0, $k);
+}
+function mrGenKataPilih(array $p): array {   // bunyi kata -> pilih kata
+    $W = array_values(array_unique($p['words'])); $a = mrPick($W); $opts = mrShuffle(array_merge([$a], mrNearWords($a, $W, 3)));   // kata tanpa duplikat (kata umum dan nama bisa sama, mis. TARI)
+    return [mrChoiceQ('katap', 'Dengarkan kata ini, lalu pilih kata yang kamu dengar:', $a, $opts, "Katanya: $a  —  ejaan: " . mrSpell($a), ['audio' => mrAudio($a, $p['u'], $p['lv'])]), "kp|$a"];
+}
+function mrGenFrase(array $p): array {   // bunyi beberapa kata -> ketik
+    $W = array_values(array_unique($p['words'])); shuffle($W); $txt = implode(' ', array_slice($W, 0, $p['n']));
+    return [mrTypeQ('frase', 'Dengarkan, lalu ketik kata-katanya:', $txt, "Isinya: $txt  —  ejaan: " . mrSpell($txt), mrAudio($txt, $p['u'], $p['lv'])), "fr|$txt"];
+}
+function mrItemFull(array $it): string { return $it['kode'] . ': ' . $it['arti'] . '  —  ' . ($it['tok'][0] === '<' ? 'satu bunyi tanpa jeda ' . mrDots(mrTokPat($it['tok'])) : 'ejaan ' . mrSpell($it['kode'])); }
+function mrGenArti(array $p): array {   // bunyi prosign/singkatan -> pilih artinya
+    $it = mrPick($p['items']); $others = array_values(array_filter($p['items'], fn($x) => $x['kode'] !== $it['kode'])); shuffle($others);
+    $rest = array_values(array_filter($p['all'], fn($x) => $x['kode'] !== $it['kode'] && !in_array($x, $others, true))); shuffle($rest); $D = array_slice(array_merge($others, $rest), 0, 3);
+    $opts = mrShuffle(array_merge([$it['arti']], array_column($D, 'arti')));
+    return [mrChoiceQ('arti', 'Dengarkan, lalu pilih artinya:', $it['arti'], $opts, mrItemFull($it) . '.', ['audio' => mrAudio($it['tok'], $p['u'], $p['lv'])]), 'ar|' . $it['kode']];
+}
+function mrGenSandi(array $p): array {   // kode ditampilkan -> pilih bunyi yang benar
+    $it = mrPick($p['items']); $P = [$it['kode'] => mrTokPat($it['tok'])]; $c = [];
+    foreach ($p['all'] as $x) if ($x['kode'] !== $it['kode']) $c[] = [levenshtein($P[$it['kode']], mrTokPat($x['tok'])) + mt_rand(0, 99) / 100, $x];
+    usort($c, fn($a, $b) => $a[0] <=> $b[0]); $D = array_slice(array_column($c, 1), 0, 2); $L = mrShuffle(array_merge([$it], $D)); $i = 0; foreach ($L as $k => $x) if ($x['kode'] === $it['kode']) $i = $k;
+    $opts = ['Bunyi 1', 'Bunyi 2', 'Bunyi 3'];
+    return [mrChoiceQ('sandi', 'Mana bunyi ' . $it['kode'] . '? Ketuk untuk mendengar.', $opts[$i], $opts, mrItemFull($it) . '. Yang benar: ' . $opts[$i] . '.', ['show' => $it['kode'], 'optAudio' => array_map(fn($x) => mrAudio($x['tok'], $p['u'], $p['lv']), $L)]), 'sd|' . $it['kode'] . '|' . implode(',', array_column($L, 'kode'))];
+}
+function mrGenPasangArti(array $p): array {   // kode <-> arti
+    $I = $p['items']; shuffle($I); $I = array_slice($I, 0, min(4, count($I))); usort($I, fn($a, $b) => strcmp($a['kode'], $b['kode']));
+    return [mrMatchQ('pasangarti', 'Cocokkan kode dengan artinya:', array_map(fn($x) => [$x['kode'], $x['arti']], $I), implode('; ', array_map(fn($x) => $x['kode'] . ' = ' . $x['arti'], $I)) . '.'), 'pa|' . implode(',', array_column($I, 'kode'))];
+}
+function mrGenTulis(array $p): array {   // bunyi prosign/singkatan -> ketik kodenya
+    $it = mrPick($p['items']); return [mrTypeQ('tulis', 'Dengarkan, lalu ketik kodenya:', $it['kode'], mrItemFull($it) . '.', mrAudio($it['tok'], $p['u'], $p['lv'])), 'tl|' . $it['kode']];
+}
+function mrGenAkhir(array $p): array {   // pesan berakhir prosign -> pilih prosign penutup
+    $I = array_values(array_filter($p['items'], fn($x) => $x['kode'] !== 'SOS')); $it = mrPick($I); $W = mrWordsLen(2, 5); shuffle($W); $txt = implode(' ', array_slice($W, 0, random_int(2, 3)));
+    $codes = array_column($I, 'kode'); shuffle($codes); $opts = [$it['kode']]; foreach ($codes as $c) if ($c !== $it['kode'] && count($opts) < 4) $opts[] = $c; shuffle($opts);
+    return [mrChoiceQ('akhir', 'Dengarkan pesan ini. Prosign apa di akhirnya?', $it['kode'], $opts, "Pesan: $txt, ditutup " . mrItemFull($it) . '.', ['audio' => mrAudio("$txt " . $it['tok'], $p['u'], $p['lv'])]), 'ak|' . $it['kode'] . "|$txt"];
+}
+function mrCall(): string { $L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; $c = $L[random_int(0, 25)] . $L[random_int(0, 25)] . random_int(1, 9); for ($i = random_int(2, 3); $i > 0; $i--) $c .= $L[random_int(0, 25)]; return $c; }
+function mrGenTukar(array $p): array {   // percakapan radio singkat -> ketik
+    $t = mrPick(mrExchanges()); $txt = strtr($t, ['{C}' => mrCall(), '{D}' => mrCall(), '{K}' => mrPick(mrNames('kota'))]);
+    return [mrTypeQ('tukar', 'Dengarkan pesan radio ini, lalu ketik (spasi tidak perlu):', $txt, "Isinya: $txt", mrAudio($txt, $p['u'], $p['lv'])), "tk|$txt"];
+}
+function mrMsgSel(array $p): array {   // pesan yang memenuhi: jumlah kata [min,max], 'digit' (true/false/null), 'tanda' (true: memuat koma atau tanda tanya)
+    $o = array_values(array_filter(mrMessages(), function ($m) use ($p) {
+        $n = count(explode(' ', $m)); if ($n < $p['wc'][0] || $n > $p['wc'][1]) return false;
+        if (isset($p['digit']) && $p['digit'] !== null && (bool)preg_match('/\d/', $m) !== $p['digit']) return false;
+        if (!empty($p['tanda']) && !preg_match('/[,?]/', $m)) return false; return true; }));
+    return $o ?: mrMessages();
+}
+function mrMsgVariants(string $m, int $k): array {   // $k salinan yang salah, berbeda dari $m (satu kata diganti, satu angka diubah, atau dua kata bertukar)
+    $T = explode(' ', $m); $core = fn($x) => rtrim($x, '.,?'); $suf = fn($x) => substr($x, strlen($core($x)));
+    $pool = []; foreach (mrMessages() as $x) foreach (explode(' ', $x) as $w) { $c = $core($w); if (!preg_match('/\d/', $c)) $pool[$c] = 1; } $pool = array_keys($pool);
+    $out = [];
+    for ($t = 0; $t < 120 && count($out) < $k; $t++) {
+        $M = $T; $i = array_rand($M); $c = $core($M[$i]); $mode = mt_rand(0, 2);
+        if (preg_match('/\d/', $c) && $mode !== 2) { $pos = mt_rand(0, strlen($c) - 1); $d = (string)mt_rand(0, 9); if ($d === $c[$pos]) continue; $c[$pos] = $d; $M[$i] = $c . $suf($M[$i]); }
+        elseif ($mode === 2 && count($M) > 1) { $j = ($i + 1) % count($M); if ($core($M[$i]) === $core($M[$j])) continue; $ci = $core($M[$i]); $cj = $core($M[$j]); $si = $suf($M[$i]); $sj = $suf($M[$j]); $M[$i] = $cj . $si; $M[$j] = $ci . $sj; }
+        else { $w = mrPick($pool); if ($w === $c || preg_match('/\d/', $c)) continue; $M[$i] = $w . $suf($M[$i]); }
+        $v = implode(' ', $M); if ($v !== $m && !in_array($v, $out, true)) $out[] = $v;
+    }
+    return $out;
+}
+function mrGenPesan(array $p, bool $type): array {
+    $m = mrPick(mrMsgSel($p)); $au = mrAudio($m, $p['u'], $p['lv']);
+    if ($type) return [mrTypeQ('pesank', 'Dengarkan pesan ini, lalu ketik (spasi tidak perlu):', $m, "Pesannya: $m", $au), "pk|$m"];
+    $V = mrMsgVariants($m, 3); if (count($V) < 3) return mrGenPesan($p, true);
+    return [mrChoiceQ('pesan', 'Dengarkan pesan ini, lalu pilih salinan yang benar:', $m, mrShuffle(array_merge([$m], $V)), "Pesannya: $m", ['audio' => $au]), "pc|$m"];
 }
 
 // ---------- rencana per level ----------
@@ -161,7 +234,7 @@ function mrPlan(int $unit, int $lv): array {   // daftar "slot" berbobot (slot b
             5 => [mrS('tanda2', $b, 3), mrS('tanda1', $b, 1)],
             default => [mrS('dengar', $b, 2), mrS('ritme', $b, 1), mrS('pasang', $b, 1), mrS('tanda1', $b, 2), mrS('tanda2', $b, 2)],
         };
-    } else {   // ulasan2: angka, tanda, dan huruf bercampur
+    } elseif ($k === 'ulasan2') {   // ulasan2: angka, tanda, dan huruf bercampur
         $Dg = mrDigitsOnly(mrLearned($unit)); $Pn = mrPunctOnly(mrLearned($unit)); $Lt = mrLettersOnly(mrLearned($unit)); $dp = array_merge($Dg, $Pn); $all = array_merge($Lt, $Dg, $Pn);
         $bd = $base + ['pool' => $Dg, 'dist' => $Dg, 'new' => [], 'all' => $all, 'noun' => 'angka', 'len' => [3, 5]]; $bp = ['pool' => $dp, 'dist' => $dp, 'noun' => 'simbol'] + $bd; $ba = ['pool' => array_merge($Lt, $Dg), 'dist' => array_merge($Lt, $Dg), 'noun' => 'huruf dan angka'] + $bd;
         $f = fn(string $fmt, bool $t, int $w = 1) => mrS("f:$fmt:" . ($t ? 't' : 'c'), $bd, $w);
@@ -171,6 +244,34 @@ function mrPlan(int $unit, int $lv): array {   // daftar "slot" berbobot (slot b
             3 => [$f('jam', false), $f('jam', true), $f('tanggal', false), $f('tanggal', true), $f('telp', false), $f('telp', true), mrS('tanda2', $bd, 2)],
             default => [mrS('dengar', $ba, 2), mrS('salin', $ba, 2), mrS('tanda2', $bd, 1), $f('jam', true), $f('tanggal', true), $f('telp', true), mrS('grup', $ba, 1)],
         };
+    } elseif ($k === 'kata1') {
+        $W3 = mrWordsLen(2, 3); $W4 = mrWordsLen(2, 4); $b = $base + ['all' => mrLearned($unit), 'noun' => '']; $kp = fn($W, $w = 1) => mrS('katap', $b + ['words' => $W], $w); $kt = fn($W, $w = 1) => mrS('kata', $b + ['words' => $W], $w); $fr = fn($n, $w = 1) => mrS('frase', $b + ['words' => $W4, 'n' => $n], $w);
+        $S = match ($lv) { 1 => [$kp($W3, 4)], 2 => [$kp($W4, 2), $kt($W4, 2)], 3 => [$kp($W4), $kt($W4, 3)], 4 => [$kt($W4, 4), $fr(2)], 5 => [$fr(2, 3), $kt($W4, 2)], 6 => [$fr(2, 2), $fr(3, 2), $kt($W4)],
+            7 => [$fr(3, 3), $kt($W4), $kp($W4)], default => [$kp($W4), $kt($W4, 2), $fr(2, 2), $fr(3, 2)] };
+    } elseif ($k === 'kata2') {
+        $W5 = mrWordsLen(5, 6); $W58 = mrWordsLen(5, 8); $W78 = mrWordsLen(7, 8); $NM = array_values(array_filter(mrNames(), fn($x) => strlen($x) >= 4)); $MX = array_merge($W58, $NM);
+        $b = $base + ['all' => mrLearned($unit), 'noun' => '']; $kp = fn($W, $w = 1) => mrS('katap', $b + ['words' => $W], $w); $kt = fn($W, $w = 1) => mrS('kata', $b + ['words' => $W], $w); $fr = fn($n, $w = 1) => mrS('frase', $b + ['words' => $MX, 'n' => $n], $w);
+        $S = match ($lv) { 1 => [$kp($W5, 4)], 2 => [$kp($W5, 2), $kt($W5, 2)], 3 => [$kp($W58), $kt($W58, 3)], 4 => [$kp($NM, 2), $kt($NM, 3)], 5 => [$kt($W78, 2), $kt($NM, 2), $kp($W78)],
+            6 => [$fr(2, 4)], 7 => [$fr(2, 2), $fr(3, 3)], default => [$kp($W58), $kt($W58), $kt($NM), $fr(2, 2), $fr(3)] };
+    } elseif ($k === 'prosign' || $k === 'singkatan') {
+        $A = mrItems($k); $first = array_slice($A, 0, $k === 'prosign' ? 3 : 5); $b = $base + ['all' => $A, 'noun' => '']; $it = fn($I) => $b + ['items' => $I];
+        if ($k === 'prosign') $S = match ($lv) { 1 => [mrS('arti', $it($first), 4)], 2 => [mrS('pasangarti', $it($A), 2), mrS('sandi', $it($A), 2), mrS('arti', $it($A))], 3 => [mrS('arti', $it($A), 4), mrS('sandi', $it($A))],
+            4 => [mrS('tulis', $it($A), 4), mrS('arti', $it($A))], 5 => [mrS('akhir', $it($A), 3), mrS('tulis', $it($A)), mrS('arti', $it($A))],
+            default => [mrS('arti', $it($A), 2), mrS('sandi', $it($A)), mrS('pasangarti', $it($A)), mrS('tulis', $it($A), 2), mrS('akhir', $it($A), 2)] };
+        else $S = match ($lv) { 1 => [mrS('arti', $it($first), 4)], 2 => [mrS('pasangarti', $it($first), 2), mrS('arti', $it($first))], 3 => [mrS('arti', $it($A), 4), mrS('pasangarti', $it($A))],
+            4 => [mrS('tulis', $it($A), 4), mrS('arti', $it($A))], 5 => [mrS('tukar', $b, 4), mrS('tulis', $it($A))],
+            default => [mrS('arti', $it($A), 2), mrS('tulis', $it($A), 2), mrS('pasangarti', $it($A)), mrS('tukar', $b, 2)] };
+    } elseif ($k === 'pesan') {
+        $b = $base + ['all' => mrLearned($unit), 'noun' => '']; $c = fn($wc, $x = [], $w = 1) => mrS('pesan:c', $b + ['wc' => $wc] + $x, $w); $t = fn($wc, $x = [], $w = 1) => mrS('pesan:t', $b + ['wc' => $wc] + $x, $w);
+        $S = match ($lv) { 1 => [$c([3, 4], ['digit' => false], 4)], 2 => [$c([3, 4], ['digit' => false], 2), $t([3, 4], ['digit' => false], 2)], 3 => [$t([3, 5], ['digit' => false], 3), $c([3, 5], ['digit' => false])],
+            4 => [$t([3, 6], ['digit' => true], 3), $c([3, 6], ['digit' => true])], 5 => [$t([5, 7], [], 3), $c([5, 7])], 6 => [$t([2, 8], ['tanda' => true], 3), $c([2, 8], ['tanda' => true])],
+            7 => [$t([5, 10], [], 3), $c([5, 10])], default => [$c([3, 10], [], 2), $t([3, 10], [], 3), $t([3, 10], ['digit' => true])] };
+    } else {   // ulasan3
+        $P = mrItems('prosign'); $A = mrItems('singkatan'); $W = array_merge(mrWordsLen(2, 8), mrNames()); $b = $base + ['all' => mrLearned($unit), 'noun' => ''];
+        $kp = mrS('katap', $b + ['words' => $W], 2); $kt = mrS('kata', $b + ['words' => $W], 3); $it = fn($I) => array_merge($b, ['items' => $I, 'all' => $I]);
+        $S = match ($lv) { 1 => [$kp, $kt, mrS('frase', $b + ['words' => $W, 'n' => 2], 1)], 2 => [mrS('arti', $it($P)), mrS('arti', $it($A), 2), mrS('tulis', $it($P)), mrS('tulis', $it($A), 2), mrS('tukar', $b)],
+            3 => [mrS('pesan:c', $b + ['wc' => [3, 10]], 2), mrS('pesan:t', $b + ['wc' => [3, 10]], 3)],
+            default => [mrS('katap', $b + ['words' => $W]), mrS('kata', $b + ['words' => $W]), mrS('arti', $it($A)), mrS('tulis', $it(array_merge($P, $A))), mrS('akhir', $it($P)), mrS('pesan:c', $b + ['wc' => [3, 10]]), mrS('pesan:t', $b + ['wc' => [3, 10]], 2), mrS('tukar', $b)] };
     }
     foreach ($S as $s) for ($i = 0; $i < $s['w']; $i++) $out[] = $s;
     return $out;
@@ -181,6 +282,8 @@ function mrSlotQuestion(array $s): array {
     return match ($c) {
         'dengar' => mrGenDengar($p), 'ritme' => mrGenRitme($p), 'pasang' => mrGenPasang($p), 'grup' => mrGenGrup($p), 'salin' => mrGenSalin($p), 'kata' => mrGenSalin($p, true),
         'tanda1' => mrGenTanda($p, 1), 'tanda2' => mrGenTanda($p, 2),
+        'katap' => mrGenKataPilih($p), 'frase' => mrGenFrase($p), 'arti' => mrGenArti($p), 'sandi' => mrGenSandi($p), 'pasangarti' => mrGenPasangArti($p), 'tulis' => mrGenTulis($p), 'akhir' => mrGenAkhir($p), 'tukar' => mrGenTukar($p),
+        'pesan:c' => mrGenPesan($p, false), 'pesan:t' => mrGenPesan($p, true),
     };
 }
 function mrLimitPlays(array $Q, int $max = 3): array {   // ujian dan tes lompat: bunyi utama boleh diputar paling banyak $max kali (putaran pertama + 2 ulang)
