@@ -1,11 +1,12 @@
 <?php
 // Struktur belajar Morse: section, unit, level, lesson, buka-kunci, chest, tes lompat, dan penerapan hasil sesi (XP, bintang, progres).
-// ID unit = nomor section x 100 + nomor unit. Tahap 1: Section 1 Huruf = 101-107 (unit inti: 4+4+4+4+4+3+3 huruf) dan 108 Ulasan (opsional).
-// Section 2 (angka dan tanda), 3 (kata dan pesan), dan 4 (kirim Morse) menyusul; fungsi buka-kunci di bawah sudah bekerja lintas section.
+// ID unit = nomor section x 100 + nomor unit. Section 1 Huruf = 101-107 (unit inti: 4+4+4+4+4+3+3 huruf) dan 108 Ulasan (opsional).
+// Section 2 Angka dan tanda baca = 201 (angka 1-5), 202 (angka 6-0), 203 (jam, tanggal, nomor), 204 (tanda baca) dan 205 Ulasan (opsional); terbuka setelah semua unit inti Section 1 selesai.
+// Section 3 (kata dan pesan) dan 4 (kirim Morse) menyusul; fungsi buka-kunci di bawah sudah bekerja lintas section.
 // Kunci progres (tabel progress, kolom node): V{level}.{lesson} lesson selesai | C{level} chest terbuka (dirham di kolom stars) | JUMP unit dilompati | I{level} pengantar sudah dilihat.
 function mrProgress($uid): array { return courseProgress((int)$uid, MR); }
 
-function mrSections(): array { return [1 => ['name' => 'Huruf']]; }
+function mrSections(): array { return [1 => ['name' => 'Huruf'], 2 => ['name' => 'Angka dan tanda baca']]; }
 function mrUnits(): array {
     return [
         101 => ['kind' => 'huruf', 'name' => 'E T A N', 'levels' => 6, 'sub' => 'Empat huruf pertama'],
@@ -16,6 +17,11 @@ function mrUnits(): array {
         106 => ['kind' => 'huruf', 'name' => 'C J Q', 'levels' => 6, 'sub' => 'Huruf yang jarang dipakai'],
         107 => ['kind' => 'huruf', 'name' => 'X Y Z', 'levels' => 6, 'sub' => 'Tiga huruf terakhir'],
         108 => ['kind' => 'ulasan', 'name' => 'Ulasan Huruf', 'levels' => 4, 'sub' => 'Opsional: seluruh abjad'],
+        201 => ['kind' => 'angka', 'name' => 'Angka 1–5', 'levels' => 6, 'sub' => 'Jumlah titik di depan'],
+        202 => ['kind' => 'angka', 'name' => 'Angka 6–0', 'levels' => 6, 'sub' => 'Jumlah garis di depan'],
+        203 => ['kind' => 'jamtel', 'name' => 'Angka Campur', 'levels' => 6, 'sub' => 'Jam, tanggal, nomor telepon'],
+        204 => ['kind' => 'tanda', 'name' => 'Tanda Baca', 'levels' => 6, 'sub' => 'Titik, koma, tanya, miring, sama dengan'],
+        205 => ['kind' => 'ulasan2', 'name' => 'Ulasan Angka dan Tanda', 'levels' => 4, 'sub' => 'Opsional: angka, tanda, dan huruf'],
     ];
 }
 function mrUnitMeta(int $u): array {
@@ -24,17 +30,30 @@ function mrUnitMeta(int $u): array {
 }
 function mrCoreUnits(int $section): array { return array_values(array_filter(array_keys(mrUnits()), fn($u) => intdiv($u, 100) === $section && mrUnitMeta($u)['core'])); }
 function mrLevelInfo(string $kind, int $lv): array {   // [judul, penjelasan]
-    $h = [1 => ['Kenali huruf baru', 'Dengar bunyi huruf baru, lalu pilih hurufnya.'], 2 => ['Huruf dan ritmenya', 'Pasangkan huruf dengan ritme "di-dah" dan pilih bunyi yang benar.'],
-        3 => ['Baru dan lama bersama', 'Huruf baru bercampur huruf lama; pengecoh yang bunyinya mirip.'], 4 => ['Kelompok huruf', 'Dengar 2–3 huruf berurutan; pilih atau ketik.'],
-        5 => ['Kelompok dan kata', 'Kelompok 3–5 huruf dan kata nyata; jeda lebih rapat.'], 6 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']];
-    $u = [1 => ['Ulasan huruf awal', 'Huruf dari unit 101 sampai 103.'], 2 => ['Ulasan huruf tengah', 'Huruf dari unit 101 sampai 105.'],
-        3 => ['Ulasan seluruh abjad', 'Seluruh 26 huruf.'], 4 => ['Ulasan akhir', 'Seluruh abjad dengan jeda lebih rapat.']];
-    return ($kind === 'ulasan' ? $u : $h)[$lv];
+    $T = [
+        'huruf' => [1 => ['Kenali huruf baru', 'Dengar bunyi huruf baru, lalu pilih hurufnya.'], 2 => ['Huruf dan ritmenya', 'Pasangkan huruf dengan ritme "di-dah" dan pilih bunyi yang benar.'],
+            3 => ['Baru dan lama bersama', 'Huruf baru bercampur huruf lama; pengecoh yang bunyinya mirip.'], 4 => ['Kelompok huruf', 'Dengar 2–3 huruf berurutan; pilih atau ketik.'],
+            5 => ['Kelompok dan kata', 'Kelompok 3–5 huruf dan kata nyata; jeda lebih rapat.'], 6 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']],
+        'ulasan' => [1 => ['Ulasan huruf awal', 'Huruf dari unit 101 sampai 103.'], 2 => ['Ulasan huruf tengah', 'Huruf dari unit 101 sampai 105.'],
+            3 => ['Ulasan seluruh abjad', 'Seluruh 26 huruf.'], 4 => ['Ulasan akhir', 'Seluruh abjad dengan jeda lebih rapat.']],
+        'angka' => [1 => ['Kenali angka baru', 'Dengar bunyi angka baru, lalu pilih angkanya.'], 2 => ['Angka dan ritmenya', 'Pasangkan angka dengan ritmenya dan pilih bunyi yang benar.'],
+            3 => ['Baru dan lama bersama', 'Angka baru bercampur angka lama.'], 4 => ['Kelompok angka', 'Dengar 2–3 angka berurutan; pilih atau ketik.'],
+            5 => ['Kelompok angka dan huruf', 'Kelompok 3–5 angka, dan campuran huruf dengan angka.'], 6 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']],
+        'jamtel' => [1 => ['Jam', 'Dengar jam (empat angka) lalu pilih atau ketik.'], 2 => ['Tanggal', 'Dengar tanggal (hari, bulan, tahun) lalu pilih atau ketik.'],
+            3 => ['Nomor telepon', 'Dengar nomor 6–8 angka lalu pilih atau ketik.'], 4 => ['Jam, tanggal, dan nomor', 'Ketiga bentuk bercampur.'],
+            5 => ['Lebih cepat', 'Ketiga bentuk dan kelompok angka, jeda lebih rapat.'], 6 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']],
+        'tanda' => [1 => ['Kenali tanda baca', 'Dengar bunyi tanda baca, lalu pilih tandanya.'], 2 => ['Tanda dan ritmenya', 'Pasangkan tanda dengan ritmenya dan pilih bunyi yang benar.'],
+            3 => ['Tanda bersama', 'Semua tanda bercampur; pengecoh yang bunyinya mirip.'], 4 => ['Kata dengan tanda', 'Dengar satu kata dengan tanda di ujungnya, lalu ketik.'],
+            5 => ['Kalimat pendek', 'Dua kata dengan tanda di tengah dan di ujung.'], 6 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']],
+        'ulasan2' => [1 => ['Ulasan angka', 'Kesepuluh angka.'], 2 => ['Ulasan angka dan tanda', 'Angka bercampur tanda baca.'],
+            3 => ['Ulasan jam, tanggal, dan tanda', 'Bentuk angka dan kalimat dengan tanda baca.'], 4 => ['Ulasan akhir', 'Huruf, angka, dan tanda dengan jeda lebih rapat.']],
+    ];
+    return $T[$kind][$lv];
 }
 function mrIntroLevels(int $u): array { return $u === 101 ? [1, 3, 5] : [1]; }   // level yang punya layar pengantar
 function mrEff(int $u, int $lv): int {   // kecepatan efektif (wpm): jeda dilebarkan di awal (Farnsworth) lalu dirapatkan; kecepatan huruf tetap 18 wpm
-    $t = [101 => [5, 7], 102 => [5, 7], 103 => [5, 7], 104 => [7, 9], 105 => [7, 9], 106 => [9, 11], 107 => [9, 11], 108 => [9, 11]];
-    return $t[$u][($u === 108 ? $lv >= 4 : $lv >= 5) ? 1 : 0];
+    $t = [101 => [5, 7], 102 => [5, 7], 103 => [5, 7], 104 => [7, 9], 105 => [7, 9], 106 => [9, 11], 107 => [9, 11], 108 => [9, 11], 201 => [10, 12], 202 => [10, 12], 203 => [10, 12], 204 => [10, 12], 205 => [10, 12]];
+    return $t[$u][(in_array($u, [108, 205], true) ? $lv >= 4 : $lv >= 5) ? 1 : 0];
 }
 function mrChestLevels(array $m): array { $o = []; if ($m['core']) for ($l = 4; $l <= $m['levels']; $l += 3) $o[] = $l; return $o; }   // setelah level 4, 7, 10, ... selama levelnya ada
 

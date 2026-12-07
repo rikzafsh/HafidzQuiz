@@ -2,11 +2,13 @@
 // Isi layar pengantar per unit dan level (ditampilkan sekali sebelum level; bisa dilihat lagi). Teks boleh memuat [[istilah]] untuk hint.
 // Blok: ['h'=>judul kecil] ['p'=>paragraf] ['ul'=>[..]] ['ol'=>[..]] ['table'=>['head'=>[..],'rows'=>[[..]]]] ['ex'=>contoh]
 //       ['audio'=>[['label'=>'A','sub'=>'di-dah','audio'=>jadwal], ...]]  (tombol contoh bunyi; jadwalnya dari mrSchedule)
-function mrLetterTable(array $letters): array {
-    return ['table' => ['head' => ['Huruf', 'Pola', 'Ritme'], 'rows' => array_map(fn($x) => [$x, mrDots(mrPat($x)), mrDi(mrPat($x))], $letters)]];
+function mrLetterTable(array $letters): array {   // huruf/angka: Simbol | Pola | Ritme; tanda baca: Tanda | Nama | Pola | Ritme
+    $punct = $letters && !ctype_alnum($letters[0]);
+    if ($punct) return ['table' => ['head' => ['Tanda', 'Nama', 'Pola', 'Ritme'], 'rows' => array_map(fn($x) => [$x, mrSymName($x), mrDots(mrPat($x)), mrDi(mrPat($x))], $letters)]];
+    return ['table' => ['head' => [ctype_digit($letters[0] ?? 'A') ? 'Angka' : 'Huruf', 'Pola', 'Ritme'], 'rows' => array_map(fn($x) => [$x, mrDots(mrPat($x)), mrDi(mrPat($x))], $letters)]];
 }
 function mrLetterAudio(array $letters): array {
-    return ['audio' => array_map(fn($x) => ['label' => $x, 'sub' => mrDi(mrPat($x)), 'audio' => mrSchedule($x, 18, 18)], $letters)];
+    return ['audio' => array_map(fn($x) => ['label' => $x, 'sub' => ctype_alnum($x) ? mrDi(mrPat($x)) : mrSymName($x), 'audio' => mrSchedule($x, 18, 18)], $letters)];
 }
 function mrUnitTips(int $unit): array {
     return [
@@ -50,6 +52,35 @@ function mrIntro(int $unit, int $lv): ?array {
             ['p' => 'Pada soal ketik, dengarkan bunyinya lalu tulis hurufnya tanpa spasi. Huruf besar dan kecil dianggap sama.'],
             ['ul' => ['Enter memeriksa jawaban; Enter pada kolom kosong memutar ulang bunyi.', 'Soal [[kelompok huruf]] berisi huruf acak, bukan kata, agar kamu mendengar hurufnya, bukan menebak.', 'Beberapa soal berisi kata nyata yang hurufnya sudah kamu pelajari.']],
             ['p' => 'Contoh: bunyi ini adalah huruf TEA. Ketik TEA.'], ['audio' => [['label' => 'Putar contoh', 'sub' => 'TEA', 'audio' => mrSchedule('TEA', 18, 7)]]]]];
+    }
+    if ($m['kind'] === 'angka') {
+        $N = mrNewLetters($unit);
+        $rule = $unit === 201
+            ? 'Pada angka 1 sampai 5, jumlah [[di]] di depan sama dengan nilai angkanya, sisanya [[dah]]. Jadi 1 = di lalu empat dah, 2 = dua di lalu tiga dah, dan seterusnya sampai 5 = lima di.'
+            : 'Angka 6 sampai 9 memakai aturan yang dibalik: jumlah dah di depan sama dengan nilai angka dikurangi 5, sisanya di. Jadi 6 = satu dah lalu empat di, 7 = dua dah lalu tiga di, 8 = tiga dah lalu dua di, 9 = empat dah lalu satu di. Angka 0 adalah lima dah.';
+        return ['title' => $unit === 201 ? 'Angka 1 sampai 5' : 'Angka 6 sampai 0', 'blocks' => [
+            ['p' => 'Angka Morse punya aturan, jadi tidak perlu dihafal satu per satu. Setiap angka terdiri dari lima bunyi.'], ['p' => $rule], mrLetterTable($N), mrLetterAudio($N),
+            ['ul' => $unit === 201 ? ['Dengarkan di mana bunyi pendek berganti menjadi panjang: itu kuncinya.', 'Angka 5 adalah lima di; angka 1 hanya satu di lalu empat dah.'] : ['Dengarkan di mana bunyi panjang berganti menjadi pendek.', 'Angka 0 terdengar rata: lima dah.', 'Angka 1 sampai 5 yang lama tetap muncul sebagai soal pembanding.']]]];
+    }
+    if ($m['kind'] === 'jamtel') return ['title' => 'Jam, tanggal, dan nomor', 'blocks' => [
+        ['p' => 'Dalam pemakaian nyata, angka dikirim berurutan tanpa tanda. Tiga bentuk yang dilatih di sini:'],
+        ['ul' => ['Jam: empat angka, jam lalu menit. 1432 berarti pukul 14.32.', 'Tanggal: enam angka, hari, bulan, lalu tahun dua digit. 071226 berarti 7 Desember 2026.', 'Nomor telepon: enam sampai delapan angka.']],
+        ['audio' => [['label' => 'Jam', 'sub' => '1432', 'audio' => mrSchedule('1432', 18, 10)], ['label' => 'Tanggal', 'sub' => '071226', 'audio' => mrSchedule('071226', 18, 10)], ['label' => 'Nomor', 'sub' => '08123456', 'audio' => mrSchedule('08123456', 18, 10)]]],
+        ['ul' => ['Pada soal ketik, ketik angkanya saja, tanpa titik atau strip.', 'Pilihan jawaban menampilkan bentuk yang mudah dibaca (14.32, 07-12-26) walau yang kamu dengar hanya angka.']]]];
+    if ($m['kind'] === 'tanda') {
+        $N = mrNewLetters($unit);
+        return ['title' => 'Tanda baca', 'blocks' => [
+            ['p' => 'Tanda baca panjang bunyinya (lima sampai enam bunyi), jadi mudah dikenali dari ritme dan panjangnya. Lima tanda yang dipakai di sini:'], mrLetterTable($N), mrLetterAudio($N),
+            ['ul' => ['Titik dan koma sama-sama enam bunyi: titik berselang di-dah, koma dua dah, dua di, dua dah.', 'Tanda tanya diawali dua di dan ditutup dua di dengan dua dah di tengah.', 'Saat mengetik, ketik tandanya persis: . , ? / =']]]];
+    }
+    if ($m['kind'] === 'ulasan2') {
+        $rows = []; foreach ([1, 2, 3, 4, 5] as $a) { $rows[] = [(string)$a, mrDots(mrPat((string)$a)), (string)($a === 5 ? 0 : $a + 5), mrDots(mrPat((string)($a === 5 ? 0 : $a + 5)))]; }
+        $P = mrPunctOnly(mrLearned(205));
+        return ['title' => 'Ringkasan angka dan tanda', 'blocks' => [
+            ['p' => 'Ulasan ini opsional dan tidak menahan unit lain. Tabel ini hanya untuk mengingat; saat berlatih, jawablah dari bunyi.'],
+            ['table' => ['head' => ['Angka', 'Pola', 'Angka', 'Pola'], 'rows' => $rows]],
+            ['table' => ['head' => ['Tanda', 'Nama', 'Pola'], 'rows' => array_map(fn($x) => [$x, mrSymName($x), mrDots(mrPat($x))], $P)]],
+            ['ul' => ['Angka 1 sampai 5: jumlah di di depan sama dengan nilainya. Angka 6 sampai 9: jumlah dah di depan sama dengan nilai dikurangi 5. Angka 0: lima dah.']]]];
     }
     $N = mrNewLetters($unit); if (!$N) return null;
     return ['title' => 'Huruf baru: ' . implode(' ', $N), 'blocks' => [

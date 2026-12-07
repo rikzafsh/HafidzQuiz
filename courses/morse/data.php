@@ -16,17 +16,23 @@ function mrDots(string $pat): string { return strtr($pat, ['.' => '·', '-' => '
 function mrDi(string $pat): string {   // lafal ritme: .- -> "di-dah"; titik terakhir dilafalkan "dit"
     $o = []; $n = strlen($pat); for ($i = 0; $i < $n; $i++) $o[] = $pat[$i] === '-' ? 'dah' : ($i === $n - 1 ? 'dit' : 'di'); return implode('-', $o);
 }
-function mrLetterInfo(string $ch): string { return $ch . ': ' . mrDi(mrPat($ch)) . ' (' . mrDots(mrPat($ch)) . ')'; }
+function mrLetterInfo(string $ch): string { return (ctype_alnum($ch) ? $ch : mrSymName($ch) . ' ' . $ch) . ': ' . mrDi(mrPat($ch)) . ' (' . mrDots(mrPat($ch)) . ')'; }
 
-// Huruf baru tiap unit inti. Urutan mengikuti kontras bunyi, bukan abjad.
+// Simbol baru tiap unit inti (huruf, angka, tanda baca). Urutan huruf mengikuti kontras bunyi, bukan abjad. Unit 203 (angka campur) tidak mengenalkan simbol baru.
 function mrUnitLetters(): array {
-    return [101 => ['E', 'T', 'A', 'N'], 102 => ['M', 'I', 'O', 'R'], 103 => ['S', 'U', 'D', 'K'], 104 => ['G', 'W', 'H', 'L'], 105 => ['F', 'B', 'P', 'V'], 106 => ['C', 'J', 'Q'], 107 => ['X', 'Y', 'Z']];
+    return [101 => ['E', 'T', 'A', 'N'], 102 => ['M', 'I', 'O', 'R'], 103 => ['S', 'U', 'D', 'K'], 104 => ['G', 'W', 'H', 'L'], 105 => ['F', 'B', 'P', 'V'], 106 => ['C', 'J', 'Q'], 107 => ['X', 'Y', 'Z'],
+        201 => ['1', '2', '3', '4', '5'], 202 => ['6', '7', '8', '9', '0'], 204 => ['.', ',', '?', '/', '=']];
 }
 function mrNewLetters(int $unit): array { return mrUnitLetters()[$unit] ?? []; }
-function mrLearned(int $unit): array {   // huruf yang sudah dipelajari sampai unit ini (unit ulasan: semua)
-    $o = []; foreach (mrUnitLetters() as $u => $ls) if ($u <= $unit) $o = array_merge($o, $ls); return $unit >= 108 ? array_merge(...array_values(mrUnitLetters())) : $o;
+function mrLearned(int $unit): array {   // simbol yang sudah dipelajari sampai unit ini (unit ulasan ikut: semua sampai nomornya)
+    $o = []; foreach (mrUnitLetters() as $u => $ls) if ($u <= $unit) $o = array_merge($o, $ls); return $o;
 }
 function mrOldLetters(int $unit): array { return array_values(array_diff(mrLearned($unit), mrNewLetters($unit))); }
+function mrLettersOnly(array $s): array { return array_values(array_filter($s, 'ctype_alpha')); }
+function mrDigitsOnly(array $s): array { return array_values(array_filter($s, 'ctype_digit')); }
+function mrPunctOnly(array $s): array { return array_values(array_filter($s, fn($x) => !ctype_alnum($x))); }
+function mrNoun(string $ch): string { return ctype_alpha($ch) ? 'huruf' : (ctype_digit($ch) ? 'angka' : 'tanda'); }
+function mrSymName(string $ch): string { return ['.' => 'titik', ',' => 'koma', '?' => 'tanda tanya', '/' => 'garis miring', '=' => 'sama dengan'][$ch] ?? $ch; }
 
 // Pasangan yang mudah tertukar di telinga; dipakai sebagai pengecoh utama.
 function mrConfusable(): array {

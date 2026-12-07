@@ -4,26 +4,37 @@
 require dirname(__DIR__, 3) . '/src/bootstrap.php'; courseLoad(courseGet('morse'));
 $N = (int)($argv[1] ?? 40); $err = 0; $count = 0; $kinds = [];
 $REF = ['A' => '.-', 'B' => '-...', 'C' => '-.-.', 'D' => '-..', 'E' => '.', 'F' => '..-.', 'G' => '--.', 'H' => '....', 'I' => '..', 'J' => '.---', 'K' => '-.-', 'L' => '.-..', 'M' => '--', 'N' => '-.', 'O' => '---', 'P' => '.--.', 'Q' => '--.-', 'R' => '.-.', 'S' => '...', 'T' => '-', 'U' => '..-', 'V' => '...-', 'W' => '.--', 'X' => '-..-', 'Y' => '-.--', 'Z' => '--..',
-        '1' => '.----', '2' => '..---', '3' => '...--', '4' => '....-', '5' => '.....', '6' => '-....', '7' => '--...', '8' => '---..', '9' => '----.', '0' => '-----'];
+        '1' => '.----', '2' => '..---', '3' => '...--', '4' => '....-', '5' => '.....', '6' => '-....', '7' => '--...', '8' => '---..', '9' => '----.', '0' => '-----', '.' => '.-.-.-', ',' => '--..--', '?' => '..--..', '/' => '-..-.', '=' => '-...-'];
 $INV = array_flip($REF);
-$UNITS = [101 => 'ETAN', 102 => 'MIOR', 103 => 'SUDK', 104 => 'GWHL', 105 => 'FBPV', 106 => 'CJQ', 107 => 'XYZ'];
+$UNITS = [101 => 'ETAN', 102 => 'MIOR', 103 => 'SUDK', 104 => 'GWHL', 105 => 'FBPV', 106 => 'CJQ', 107 => 'XYZ', 201 => '12345', 202 => '67890', 204 => './?,='];
+$LET = 'ETANMIORSUDKGWHLFBPVCJQXYZ';
 function bad($m, $q = null) { global $err; $err++; if ($err <= 15) echo "GAGAL: $m\n" . ($q ? '  ' . json_encode($q, JSON_UNESCAPED_UNICODE) . "\n" : ''); }
 function learned(int $u): string { global $UNITS; $o = ''; foreach ($UNITS as $k => $l) if ($k <= $u) $o .= $l; return $o; }
-function decode(array $a, float $unit = 1200 / 18): string {   // jadwal -> teks: tekan < 2 satuan = di; jeda >= 2 satuan memisahkan huruf; jeda >= 5 satuan memisahkan kata (pada jeda yang dilebarkan, ambang tetap relatif ke satuan huruf)
-    global $INV; $out = ''; $cur = ''; $prevEnd = null;
-    foreach ($a['ev'] as [$s, $d]) {
-        if ($prevEnd !== null) { $gap = $s - $prevEnd; if ($gap >= 2 * $unit) { $out .= $INV[$cur] ?? '?'; $cur = ''; if ($gap >= 5 * $unit * 1.0 && $gap > 6 * $unit * 4) $out .= ' '; } }
-        $cur .= $d >= 2 * $unit ? '-' : '.'; $prevEnd = $s + $d;
+function decode(array $a, float $unit = 1200 / 18): string {   // jadwal -> teks: tekan < 2 satuan = di; jeda >= 2 satuan memisahkan huruf; jeda yang jelas lebih lebar dari jeda huruf terkecil (>1,6x) = jeda kata
+    global $INV; $gaps = []; $prevEnd = null;
+    foreach ($a['ev'] as [$st, $d]) { if ($prevEnd !== null && $st - $prevEnd >= 2 * $unit) $gaps[] = $st - $prevEnd; $prevEnd = $st + $d; }
+    $minGap = $gaps ? min($gaps) : 0; $out = ''; $cur = ''; $prevEnd = null;
+    foreach ($a['ev'] as [$st, $d]) {
+        if ($prevEnd !== null) { $gap = $st - $prevEnd; if ($gap >= 2 * $unit) { $out .= $INV[$cur] ?? '?'; $cur = ''; if ($gap > 1.6 * $minGap) $out .= ' '; } }
+        $cur .= $d >= 2 * $unit ? '-' : '.'; $prevEnd = $st + $d;
     }
     return $out . ($INV[$cur] ?? '?');
+}
+function validFmt(string $fmt, string $d): bool {   // pemeriksa format yang ditulis ulang secara bebas
+    if (!preg_match('/^\d+$/', $d)) return false;
+    if ($fmt === 'jam') return strlen($d) === 4 && intval(substr($d, 0, 2)) < 24 && intval(substr($d, 2, 2)) < 60;
+    if ($fmt === 'telp') return strlen($d) >= 6 && strlen($d) <= 8;
+    $dd = intval(substr($d, 0, 2)); $mm = intval(substr($d, 2, 2)); $mx = [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    return strlen($d) === 6 && $mm >= 1 && $mm <= 12 && $dd >= 1 && $dd <= $mx[$mm];
 }
 function wordsOf(int $u): array { return array_values(array_filter(mrWords(), fn($w) => strspn($w, learned($u)) === strlen($w))); }
 
 // ---- tabel pola dan lafal ----
 foreach ($REF as $ch => $p) if (mrPat($ch) !== $p) bad("pola $ch");
 foreach (['A' => 'di-dah', 'B' => 'dah-di-di-dit', 'E' => 'dit', 'T' => 'dah', 'S' => 'di-di-dit', 'O' => 'dah-dah-dah', 'R' => 'di-dah-dit'] as $ch => $di) if (mrDi($REF[$ch]) !== $di) bad("lafal $ch: " . mrDi($REF[$ch]));
-$all = ''; foreach ($UNITS as $l) $all .= $l; if (count_chars($all, 3) !== 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' && strlen($all) !== 26) bad('26 huruf tepat sekali'); if (count(array_unique(str_split($all))) !== 26) bad('huruf unit berulang');
-foreach ($UNITS as $u => $l) if (implode('', mrNewLetters($u)) !== $l) bad("huruf unit $u");
+$all = ''; foreach ($UNITS as $u => $l) if ($u < 200) $all .= $l; if (count(array_unique(str_split($all))) !== 26 || strlen($all) !== 26) bad('26 huruf tepat sekali');
+$all = ''; foreach ($UNITS as $l) $all .= $l; if (count(array_unique(str_split($all))) !== 41) bad('41 simbol (26 huruf, 10 angka, 5 tanda) tepat sekali');
+foreach ($UNITS as $u => $l) { $g = mrNewLetters($u); $e = str_split($l); sort($g); sort($e); if ($g !== $e) bad("simbol baru unit $u"); }
 // ---- jadwal: kecepatan efektif sesuai Farnsworth ----
 foreach ([5, 7, 9, 11, 18] as $s) {
     $a = mrSchedule('PARIS PARIS', 18, $s); $words = (1200 / 18) * 31; $dur = $a['ev'][14][0] - $a['ev'][0][0];
@@ -35,46 +46,61 @@ $p = mrSchedule('PARIS', 18, 18); if (abs($p['total'] - 43 * 1200 / 18) > 3) bad
 if (quiz_norm(' t e a ') !== 'TEA' || quiz_norm("te\na") !== 'TEA') bad('quiz_norm');
 
 function check(array $q, int $u, int $lv, array $ctx) {
-    global $REF, $UNITS; $isUl = $u === 108; $L = learned($isUl ? 107 : $u); $t = $q['t']; $k = $q['kind'];
+    global $REF, $UNITS; $isUl = $u === 108; $t = $q['t']; $k = $q['kind'];
     foreach (['title', 'full'] as $f) if (!isset($q[$f]) || trim($q[$f]) === '') bad("kosong: $f", $q);
     if (empty($q['ltr'])) bad('ltr harus true', $q);
-    $allowed = $L; if ($isUl) $allowed = learned([1 => 103, 2 => 105][$lv] ?? 107);
-    $inSet = fn(string $s) => strspn(str_replace(' ', '', $s), $allowed) === strlen(str_replace(' ', '', $s));
+    $allowed = learned($isUl ? ([1 => 103, 2 => 105][$lv] ?? 107) : $u);
+    $strip = fn(string $s) => str_replace(' ', '', $s);
+    $inSet = fn(string $s) => strspn($strip($s), $allowed) === strlen($strip($s));
+    $fmts = ['jam' => 'jam', 'tanggal' => 'tanggal', 'telp' => 'telp', 'jamk' => 'jam', 'tanggalk' => 'tanggal', 'telpk' => 'telp'];
     if ($t === 'choice') {
         if (!in_array($q['ans'], $q['opts'], true)) bad('ans tidak ada di opts', $q);
         if (count($q['opts']) !== count(array_unique($q['opts']))) bad('opsi kembar', $q);
         if ($k === 'dengar') {
             if (count($q['opts']) !== 4) bad('dengar: harus 4 opsi', $q);
             if (decode($q['audio']) !== $q['ans']) bad('dengar: bunyi tidak sama dengan jawaban (' . decode($q['audio']) . ')', $q);
-            foreach ($q['opts'] as $o) if (!$inSet($o)) bad("dengar: huruf $o belum dipelajari", $q);
-            if (!$isUl && $lv === 1 && strpos($UNITS[$u], $q['ans']) === false) bad('dengar level 1: jawaban harus huruf baru', $q);
+            foreach ($q['opts'] as $o) if (!$inSet($o)) bad("dengar: simbol $o belum dipelajari", $q);
+            if (!$isUl && $lv === 1 && isset($UNITS[$u]) && strpos($UNITS[$u], $q['ans']) === false) bad('dengar level 1: jawaban harus simbol baru', $q);
         } elseif ($k === 'ritme') {
             if (count($q['opts']) !== 3 || count($q['optAudio']) !== 3) bad('ritme: 3 opsi bunyi', $q);
             $show = $q['show']; $dec = array_map('decode', $q['optAudio']); $i = array_search($q['ans'], $q['opts'], true);
             if ($dec[$i] !== $show) bad("ritme: bunyi benar mengeja {$dec[$i]}, bukan $show", $q);
-            if (count(array_unique($dec)) !== 3) bad('ritme: bunyi opsi kembar', $q); foreach ($dec as $d) if (!$inSet($d)) bad("ritme: huruf $d belum dipelajari", $q);
+            if (count(array_unique($dec)) !== 3) bad('ritme: bunyi opsi kembar', $q); foreach ($dec as $d) if (!$inSet($d)) bad("ritme: simbol $d belum dipelajari", $q);
         } elseif ($k === 'grup') {
             if (count($q['opts']) !== 4) bad('grup: harus 4 opsi', $q);
             $d = implode(' ', str_split(decode($q['audio']))); if ($d !== $q['ans']) bad("grup: bunyi mengeja '$d', jawaban '{$q['ans']}'", $q);
-            foreach ($q['opts'] as $o) if (!$inSet($o) || strlen(str_replace(' ', '', $o)) !== strlen(str_replace(' ', '', $q['ans']))) bad('grup: opsi tidak sah', $q);
+            foreach ($q['opts'] as $o) if (!$inSet($o) || strlen($strip($o)) !== strlen($strip($q['ans']))) bad('grup: opsi tidak sah', $q);
+        } elseif (in_array($k, ['jam', 'tanggal', 'telp'], true)) {
+            if (count($q['opts']) !== 4) bad("$k: harus 4 opsi", $q);
+            $dg = decode($q['audio']); if (preg_replace('/\D/', '', $q['ans']) !== $dg) bad("$k: bunyi mengeja $dg, jawaban {$q['ans']}", $q);
+            foreach ($q['opts'] as $o) { $od = preg_replace('/\D/', '', $o); if (!validFmt($k, $od)) bad("$k: opsi $o tidak sah", $q); if (!$inSet($od)) bad("$k: angka belum dipelajari", $q); }
+            $shown = ['jam' => fn($d) => substr($d, 0, 2) . '.' . substr($d, 2), 'tanggal' => fn($d) => substr($d, 0, 2) . '-' . substr($d, 2, 2) . '-' . substr($d, 4), 'telp' => fn($d) => trim(chunk_split($d, 4, '-'), '-')][$k]($dg);
+            if ($shown !== $q['ans']) bad("$k: tampilan {$q['ans']} bukan $shown", $q);
         } else bad("jenis choice tak dikenal $k", $q);
         if (isset($q['audio']) && ($ctx['exam'] ? ($q['audio']['max'] ?? null) !== 3 : isset($q['audio']['max']))) bad('batas putar: hanya pada ujian/lompat dan bernilai 3', $q);
     } elseif ($t === 'type') {
-        if (decode($q['audio']) !== $q['ans']) bad('type: bunyi tidak sama dengan jawaban (' . decode($q['audio']) . ')', $q);
-        if (!$inSet($q['ans']) || $q['ans'] !== strtoupper($q['ans']) || preg_match('/\s/', $q['ans'])) bad('type: jawaban tidak sah', $q);
+        $dg = decode($q['audio']);
+        if ($strip($dg) !== $strip($q['ans'])) bad('type: bunyi tidak sama dengan jawaban (' . $dg . ')', $q);
+        if (!$inSet($q['ans']) || $q['ans'] !== strtoupper($q['ans']) || ($k !== 'tanda' && preg_match('/\s/', $q['ans']))) bad("type: jawaban tidak sah (unit $u lv $lv)", $q);
         if ($k === 'kata' && !in_array($q['ans'], mrWords(), true)) bad('kata: tidak ada di bank', $q);
+        if (isset($fmts[$k]) && !validFmt($fmts[$k], $q['ans'])) bad("$k: format tidak sah", $q);
+        if ($k === 'tanda') {
+            if (!preg_match('/^[A-Z]+[.,?\/=]( ?[A-Z]+[.,?\/=]?)?$/', $q['ans']) || (strpos($q['ans'], ' ') !== false && strpos($q['ans'], ', ') === false)) bad('tanda: bentuk kalimat tidak sah', $q);
+            foreach (preg_split('/[.,?\/= ]/', $q['ans'], -1, PREG_SPLIT_NO_EMPTY) as $w) if (!in_array($w, mrWords(), true)) bad("tanda: kata $w tidak ada di bank", $q);
+            if (!preg_match('/[.,?\/=]/', $q['ans'])) bad('tanda: harus memuat tanda baca', $q);
+        }
         if (($ctx['exam'] ? ($q['audio']['max'] ?? null) !== 3 : isset($q['audio']['max']))) bad('batas putar type', $q);
     } elseif ($t === 'match') {
         $R = array_column($q['right'], 'text'); $Lc = array_column($q['left'], 'text');
         if (count($R) < 2 || count($R) > 5 || count(array_unique($R)) !== count($R) || count(array_unique($Lc)) !== count($Lc)) bad('pasang: sisi kembar atau jumlah', $q);
         $idsL = array_column($q['left'], 'id'); $idsR = array_column($q['right'], 'id'); sort($idsL); sort($idsR); if ($idsL !== $idsR) bad('pasang: id tidak sepasang', $q);
         foreach ($q['right'] as $r) { $l = null; foreach ($q['left'] as $x) if ($x['id'] === $r['id']) $l = $x; $ch = $r['text']; $di = implode('-', array_map(fn($c) => $c === '-' ? 'dah' : 'di', str_split($REF[$ch])));
-            $di = preg_replace('/di$/', 'dit', $di); if ($l['text'] !== $di) bad("pasang: $ch dipasangkan dengan {$l['text']}, seharusnya $di", $q); if (!$inSet($ch)) bad("pasang: huruf $ch belum dipelajari", $q); }
+            $di = preg_replace('/di$/', 'dit', $di); if ($l['text'] !== $di) bad("pasang: $ch dipasangkan dengan {$l['text']}, seharusnya $di", $q); if (!$inSet($ch)) bad("pasang: simbol $ch belum dipelajari", $q); }
     } else bad("tipe $t", $q);
 }
 
 // ---- semua unit dan level ----
-foreach ([101, 102, 103, 104, 105, 106, 107, 108] as $u) { $m = mrUnitMeta($u);
+foreach ([101, 102, 103, 104, 105, 106, 107, 108, 201, 202, 203, 204, 205] as $u) { $m = mrUnitMeta($u);
     for ($lv = 1; $lv <= $m['levels']; $lv++) for ($r = 0; $r < $N; $r++) {
         $exam = $lv === $m['levels']; $n = $exam ? 15 : 10; $Q = mrGenQuestions($u, $lv, $n); $count += count($Q); if (count($Q) !== $n) bad("jumlah soal unit $u level $lv");
         foreach ($Q as $q) { check($q, $u, $lv, ['exam' => $exam]); $kinds[$q['kind']] = ($kinds[$q['kind']] ?? 0) + 1; }
@@ -82,9 +108,9 @@ foreach ([101, 102, 103, 104, 105, 106, 107, 108] as $u) { $m = mrUnitMeta($u);
     }
 }
 // ---- kata nyata hanya memakai huruf yang sudah dipelajari ----
-foreach ($UNITS as $u => $_) foreach (mrWordsFor(mrLearned($u)) as $w) if (strspn($w, learned($u)) !== strlen($w)) bad("kata $w di unit $u memakai huruf belum dipelajari");
+foreach ($UNITS as $u => $_) if ($u < 200) foreach (mrWordsFor(mrLearned($u)) as $w) if (strspn($w, learned($u)) !== strlen($w)) bad("kata $w di unit $u memakai huruf belum dipelajari");
 // ---- tes lompat ----
-for ($r = 0; $r < 15; $r++) { foreach ([[101, 102], [102, 103, 104], [103, 104, 105, 106]] as $us) {
+for ($r = 0; $r < 15; $r++) { foreach ([[101, 102], [102, 103, 104], [103, 104, 105, 106], [201, 202], [201, 202, 203], [202, 203, 204]] as $us) {
     $Q = mrJumpQuestions($us); if (count($Q) !== 25) bad('tes lompat harus 25 soal'); $maxU = max($us);
     foreach ($Q as $q) { $lvq = 6; check($q, $maxU, 6, ['exam' => true]); } } }
 echo "Soal diperiksa: $count; jenis: " . json_encode($kinds) . "\n";
