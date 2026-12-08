@@ -196,6 +196,16 @@ function mrGenKirim(array $p, bool $heard): array {
     return [$q, 'ks|' . $txt . '|' . (!empty($p['hint']) ? 'h' : '')];
 }
 
+// Soal ketuk (kunci tunggal): jawaban = ketukan mentah; server menilai lama tekan dan jeda terhadap satuan waktu hasil kalibrasi. th = [batas dah (x satuan), batas jeda huruf, batas jeda kata].
+function mrGenKunci(array $p, bool $heard): array {
+    [$q, $key] = mrGenKirim($p, $heard); $q['t'] = 'key'; $q['kind'] = $heard ? 'kuncid' : 'kunci'; $q['th'] = [2, 2.5, 8];
+    $q['title'] = strtr($q['title'], ['dengan tombol di dan dah (tekan Huruf berikut di antara huruf)' => 'dengan satu kunci (ketuk pendek = di, panjang = dah; beri jeda lebih panjang antarhuruf)', 'dengan tombol di dan dah' => 'dengan satu kunci (ketuk pendek = di, panjang = dah)']);
+    return [$q, 'kn' . $key];
+}
+function mrCalibQuestion(): array {
+    return ['t' => 'calib', 'ltr' => true, 'kind' => 'calib', 'title' => 'Kalibrasi: ketuk lima kali pendek (di) dengan ritme yang nyaman, lalu tekan Periksa.', 'ans' => '', 'full' => 'Ketukan pendekmu menjadi satuan waktu: di = 1 satuan, dah = 3 satuan.'];
+}
+
 // ---------- rencana per level ----------
 function mrS(string $code, array $p = [], int $w = 1): array { return ['code' => $code, 'p' => $p, 'w' => $w]; }
 function mrPlan(int $unit, int $lv): array {   // daftar "slot" berbobot (slot berbobot besar lebih sering muncul)
@@ -284,6 +294,12 @@ function mrPlan(int $unit, int $lv): array {   // daftar "slot" berbobot (slot b
         $S = match ($lv) { 1 => [$ks(['letters' => $EZ, 'hint' => true], 4)], 2 => [$ks(['letters' => $LT], 4)], 3 => [$kd(['letters' => $LT], 4)],
             4 => [$ks(['words' => $w(2, 3)], 3), $ks(['letters' => $LT])], 5 => [$kd(['words' => $w(2, 4)], 4), $kd(['letters' => $LT])],
             default => [$ks(['letters' => $LT]), $kd(['letters' => $LT]), $ks(['words' => $w(3, 4)], 2), $kd(['words' => $w(2, 5)], 2)] };
+    } elseif ($k === 'kunci') {
+        $LT = mrLettersOnly(mrLearned($unit)); $EZ = array_merge(...array_map('mrNewLetters', [101, 102, 103])); $w = fn($a, $z) => mrWordsLen($a, $z); $b = $base + ['all' => mrLearned($unit), 'noun' => 'huruf'];
+        $ks = fn($x, $n = 1) => mrS('kunci', $b + $x, $n); $kd = fn($x, $n = 1) => mrS('kuncid', $b + $x, $n);
+        $S = match ($lv) { 1 => [$ks(['letters' => $EZ, 'hint' => true], 4)], 2 => [$ks(['letters' => $LT], 4)], 3 => [$kd(['letters' => $LT], 4)],
+            4 => [$ks(['words' => $w(2, 3)], 3), $ks(['letters' => $LT])], 5 => [$kd(['words' => $w(2, 3)], 4), $kd(['letters' => $LT])],
+            default => [$ks(['letters' => $LT]), $kd(['letters' => $LT]), $ks(['words' => $w(2, 3)], 2), $kd(['words' => $w(2, 3)], 2)] };
     } else {   // ulasan3
         $P = mrItems('prosign'); $A = mrItems('singkatan'); $W = array_merge(mrWordsLen(2, 8), mrNames()); $b = $base + ['all' => mrLearned($unit), 'noun' => ''];
         $kp = mrS('katap', $b + ['words' => $W], 2); $kt = mrS('kata', $b + ['words' => $W], 3); $it = fn($I) => array_merge($b, ['items' => $I, 'all' => $I]);
@@ -301,7 +317,7 @@ function mrSlotQuestion(array $s): array {
         'dengar' => mrGenDengar($p), 'ritme' => mrGenRitme($p), 'pasang' => mrGenPasang($p), 'grup' => mrGenGrup($p), 'salin' => mrGenSalin($p), 'kata' => mrGenSalin($p, true),
         'tanda1' => mrGenTanda($p, 1), 'tanda2' => mrGenTanda($p, 2),
         'katap' => mrGenKataPilih($p), 'frase' => mrGenFrase($p), 'arti' => mrGenArti($p), 'sandi' => mrGenSandi($p), 'pasangarti' => mrGenPasangArti($p), 'tulis' => mrGenTulis($p), 'akhir' => mrGenAkhir($p), 'tukar' => mrGenTukar($p),
-        'pesan:c' => mrGenPesan($p, false), 'pesan:t' => mrGenPesan($p, true), 'kirim' => mrGenKirim($p, false), 'kirimd' => mrGenKirim($p, true),
+        'pesan:c' => mrGenPesan($p, false), 'pesan:t' => mrGenPesan($p, true), 'kirim' => mrGenKirim($p, false), 'kirimd' => mrGenKirim($p, true), 'kunci' => mrGenKunci($p, false), 'kuncid' => mrGenKunci($p, true),
     };
 }
 function mrLimitPlays(array $Q, int $max = 3): array {   // ujian dan tes lompat: bunyi utama boleh diputar paling banyak $max kali (putaran pertama + 2 ulang)

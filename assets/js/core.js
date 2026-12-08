@@ -19,9 +19,11 @@ const toast = m => { const t = el('div', { class: 'toast' }, m); document.body.a
 let keys = null; // penangan keyboard milik layar yang sedang tampil
 const onEnter = fn => { keys = e => { if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) fn(); } }; };
 addEventListener('keydown', e => { if (keys && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input,textarea,select')) keys(e); });
+let keyup = null;   // pelepasan tombol (untuk soal ketuk yang mengukur lama tekan)
+addEventListener('keyup', e => { if (keyup && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input,textarea,select')) keyup(e); });
 let leaveScreen = null;   // dipanggil saat layar diganti (mis. melepas pendengar 'resize' milik layar tertentu)
 let ddClose = null;       // menutup dropdown pemilih kursus bila sedang terbuka
-const mount = (...n) => { keys = null; leaveScreen?.(); leaveScreen = null; ddClose?.(); app.replaceChildren(...n); scrollTo(0, 0); };
+const mount = (...n) => { keys = null; keyup = null; leaveScreen?.(); leaveScreen = null; ddClose?.(); app.replaceChildren(...n); scrollTo(0, 0); };
 let me = null;
 addEventListener('unhandledrejection', e => e.reason?.status === 401 ? authView() : toast(e.reason?.message || 'Terjadi kesalahan'));
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };

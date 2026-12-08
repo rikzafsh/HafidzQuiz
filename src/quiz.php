@@ -29,7 +29,7 @@ function quiz_check(array $u, array $in): array {   // periksa satu jawaban (ata
     $at = loadAttempt($u['id'], $in); if ($at['finished']) fail('Sesi sudah selesai.', 409);
     $Q = json_decode($at['qjson'], true); $S = json_decode($at['sjson'], true); $qi = (int)($in['qi'] ?? -1);
     if (!isset($Q[$qi])) fail('Soal tidak valid.'); $hearts = (int)$at['hearts']; if ($hearts <= 0) fail('Nyawa habis.', 409);
-    $q = $Q[$qi]; $s = &$S[$qi]; $ok = false;
+    $q = $Q[$qi]; $s = &$S[$qi]; $ok = false; $label = null; $extra = null;
     if ($s['done']) $ok = true;                                                  // sudah benar: tidak mengubah apa pun
     elseif ($q['t'] === 'match') {
         $l = (int)($in['l'] ?? -1); $r = (int)($in['r'] ?? -1);
@@ -38,6 +38,20 @@ function quiz_check(array $u, array $in): array {   // periksa satu jawaban (ata
         if ($ok) { $s['matched'][] = $l; if (count($s['matched']) === count($q['left'])) $s['done'] = true; }
         else { $s['tries']++; $s['miss'] = true; $hearts--; }
         $s['ua'] = ['kesalahan' => $s['tries']]; $s['last'] = $s['tries'] === 0;
+    } elseif ($q['t'] === 'key' || $q['t'] === 'calib') {   // jawaban berupa ketukan mentah [[tekan_ms, lepas_ms], ...] (waktu relatif); course menilai lewat hook 'judge'
+        $ev = $in['answer'] ?? null; if (!is_array($ev) || count($ev) < 1 || count($ev) > 80) fail('Jawaban tidak valid.');
+        $prev = 0.0; $clean = [];
+        foreach ($ev as $e) {
+            if (!is_array($e) || count($e) !== 2 || !is_numeric($e[0]) || !is_numeric($e[1])) fail('Jawaban tidak valid.');
+            $d = round((float)$e[0], 1); $up = round((float)$e[1], 1);
+            if ($d < $prev || $up <= $d || $up - $d > 5000 || $up > 600000) fail('Jawaban tidak valid.'); $prev = $up; $clean[] = [$d, $up];
+        }
+        $c = courseGet((string)$at['course']) ?? fail('Kursus tidak dikenal.', 404); courseLoad($c);
+        if (empty($c['judge']) || !function_exists($c['judge'])) fail('Kursus ini belum mendukung soal ketuk.');
+        $res = ($c['judge'])($q, $clean, $u); $ok = !empty($res['ok']); $label = $res['label'] ?? null; $extra = $res['extra'] ?? null;
+        $s['tries']++; $s['ua'] = $clean; $s['last'] = $ok;
+        if ($ok) $s['done'] = true; elseif (empty($res['free'])) { $s['miss'] = true; $hearts--; }   // 'free': kegagalan teknis (mis. kalibrasi) tidak mengurangi nyawa
+        $q['full'] = ($res['prefix'] ?? '') . $q['full'];
     } elseif ($q['t'] === 'send') {   // jawaban dikirim sebagai kejadian mentah (mis. Morse: "·−" per huruf, dipisah spasi); course yang menerjemahkan (hook 'decode') dan server yang menilai
         $raw = $in['answer'] ?? ''; if (!is_string($raw) || !preg_match('#^[.\- /]{0,200}$#', $raw)) fail('Jawaban tidak valid.');
         $c = courseGet((string)$at['course']) ?? fail('Kursus tidak dikenal.', 404); courseLoad($c);
@@ -53,7 +67,7 @@ function quiz_check(array $u, array $in): array {   // periksa satu jawaban (ata
     }
     $done = $s['done']; $tries = $s['tries']; unset($s);
     db()->prepare('UPDATE attempts SET sjson=?, hearts=? WHERE id=?')->execute([json_encode($S, JSON_UNESCAPED_UNICODE), $hearts, $at['id']]);
-    return ['ok' => $ok, 'done' => $done, 'hearts' => $hearts, 'mistakes' => $tries, 'full' => ($done || $q['t'] !== 'match') ? $q['full'] : null];
+    return ['ok' => $ok, 'done' => $done, 'hearts' => $hearts, 'mistakes' => $tries, 'full' => ($done || $q['t'] !== 'match') ? $q['full'] : null, 'label' => $label, 'extra' => $extra];
 }
 
 function quiz_finish(array $u, array $in): array {   // skor dihitung dari catatan server, bukan dari laporan browser

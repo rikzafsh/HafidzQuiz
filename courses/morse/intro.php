@@ -117,6 +117,10 @@ function mrIntro(int $unit, int $lv): ?array {
         ['ol' => ['Tekan di atau dah sesuai huruf yang diminta; layar menampilkan hasil kirimanmu.', 'Pindah ke huruf berikutnya dengan tombol Huruf berikut. Tidak perlu menekannya setelah huruf terakhir.', 'Salah tekan? Tombol Hapus menghapus satu bunyi (atau satu jeda huruf).', 'Tekan Periksa. Server membaca kirimanmu dan memberi tahu apa yang diterimanya.']],
         ['audio' => [['label' => 'A', 'sub' => 'di-dah', 'audio' => mrSchedule('A', 18, 18)], ['label' => 'N', 'sub' => 'dah-di', 'audio' => mrSchedule('N', 18, 18)]]],
         ['ul' => ['Di PC: titik atau Z = di, strip atau X = dah, Spasi = huruf berikut, Backspace = hapus, Enter = periksa.', 'Setiap tekan terdengar sebagai nada pendek (di) atau panjang (dah).', 'Level terakhir memakai soal dengar lalu kirim: huruf atau kata dibunyikan, kamu mengirimkannya kembali.']]]];
+    if ($m['kind'] === 'kunci') return ['title' => 'Mengirim dengan satu kunci', 'blocks' => [
+        ['p' => 'Kunci Morse sebenarnya hanya satu tombol: tekanan pendek = di, tekanan panjang = dah. Di unit ini kamu mengetuk satu area besar di layar (di PC: tahan Spasi).'],
+        ['ol' => ['Kalibrasi: ketuk pendek lima kali dengan ritme yang nyaman. Rata-rata ketukanmu menjadi satu satuan waktu.', 'Dah adalah tekanan sekitar tiga kali lebih lama dari di.', 'Beri jeda sedikit lebih panjang di antara huruf daripada di dalam huruf.', 'Layar menampilkan pratinjau bacaan kirimanmu; server yang menentukan hasil akhirnya.']],
+        ['ul' => ['Toleransinya lebar: ketukan tidak perlu sempurna, yang penting jelas pendek atau panjang.', 'Kalibrasi tidak mengurangi nyawa bila gagal; ulangi sampai ketukannya rata.', 'Tombol Ulangi menghapus ketukan di soal yang sedang dikerjakan.']]]];
     $N = mrNewLetters($unit); if (!$N) return null;
     return ['title' => 'Huruf baru: ' . implode(' ', $N), 'blocks' => [
         ['p' => 'Dengarkan tiap huruf dulu, lalu hafalkan iramanya.'], mrLetterTable($N), mrLetterAudio($N), ['ul' => mrUnitTips($unit)]]];

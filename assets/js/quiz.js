@@ -58,11 +58,12 @@ async function session(unit, level, lesson, juz, kind = 'Thumn', opts = {}) {
     onEnter(go);
   };
 
+  let calU = null;   // satuan waktu hasil kalibrasi (ms) bila diketahui, untuk pratinjau soal ketuk
   function ask(q) {
-    let ua = () => null;
+    let ua = () => null; keyup = null;
     const btn = el('button', { class: 'btn', onclick: async () => {
       if (busy) return; busy = true; btn.disabled = true;
-      try { judge(q, await api('check', { attempt, qi: q.i, answer: ua() })); } catch (e) { btn.disabled = false; toast(e.message); } finally { busy = false; }
+      try { const r = await api('check', { attempt, qi: q.i, answer: ua() }); if (r.extra?.cal) calU = r.extra.cal; judge(q, r, r.label); } catch (e) { btn.disabled = false; toast(e.message); } finally { busy = false; }
     } }, 'Periksa'); btn.disabled = true;
     const title = el('p', { class: 'qt' }, hintify(q.title));
     const ab = q.audio ? audioBar(q) : null;   // tombol putar untuk soal bersuara (choice dan type)
@@ -122,6 +123,34 @@ async function session(unit, level, lesson, juz, kind = 'Thumn', opts = {}) {
         else if (k === 'Backspace') { e.preventDefault(); del(); }
         else if (k === 'Enter') { e.preventDefault(); if (!btn.disabled) btn.click(); }
       };
+      if (ab) setTimeout(ab.auto, 300);
+    } else if (q.t === 'key' || q.t === 'calib') {   // satu area ketuk (kunci Morse): waktu tekan/lepas dari event.timeStamp dikirim mentah; server yang menerjemahkan dan menilai
+      const calib = q.t === 'calib', E = []; let down = null, hold = null;
+      const th = q.th || [2, 2.5, 8], u0 = () => calU || q.cal || 100;
+      const preview = () => {   // hanya pratinjau: aturan sama dengan server
+        if (calib) return E.length + ' / 5 ketukan'; const u = u0(); let s = '';
+        E.forEach(([d, up], i) => { if (i) { const g = d - E[i - 1][1]; s += g >= th[2] * u ? '  /  ' : g >= th[1] * u ? '  ' : ''; } s += up - d >= 2 * u ? '−' : '·'; }); return s || '\u00a0';
+      };
+      const box = el('div', { class: 'sbox', 'aria-live': 'polite' }, preview());
+      const sync = () => { box.textContent = preview(); btn.disabled = calib ? E.length < 5 : E.length < 1; };
+      const pad = el('button', { class: 'kpad', type: 'button', 'aria-label': 'Area ketuk' }, el('span', {}, calib ? 'Ketuk pendek' : 'Ketuk di sini'), el('small', {}, 'pendek = di · panjang = dah'));
+      const press = t => { if (down !== null) return; down = t; pad.classList.add('on'); try { hold = AU()?.hold?.(); } catch {} };
+      const release = t => { if (down === null) return; E.push([down, t]); down = null; pad.classList.remove('on'); try { hold?.release(); } catch {} hold = null; if (calib && E.length > 5) E.shift(); sync(); };
+      pad.addEventListener('pointerdown', e => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch {} press(e.timeStamp); });
+      pad.addEventListener('pointerup', e => { e.preventDefault(); release(e.timeStamp); });
+      pad.addEventListener('pointercancel', e => release(e.timeStamp)); pad.addEventListener('contextmenu', e => e.preventDefault());
+      const clear = () => { E.length = 0; sync(); };
+      ua = () => { const t0 = E[0][0]; return E.map(([d, up]) => [Math.round((d - t0) * 10) / 10, Math.round((up - t0) * 10) / 10]); };
+      const show = q.show ? el('div', { class: 'ctx' }, hintify(q.show)) : '';
+      body.replaceChildren(title, show, q.hint ? el('div', { class: 'ctx sm' }, q.hint) : '', ab ? ab.node : '', box, pad,
+        el('div', { class: 'skeys two' }, el('button', { class: 'skey alt', type: 'button', onclick: clear }, '↺ Ulangi')),
+        el('p', { class: 'hint' }, 'Papan ketik: tahan Spasi sebagai kunci · Enter = periksa · Backspace = ulangi'));
+      keys = e => {
+        if (e.key === ' ') { e.preventDefault(); if (!e.repeat) press(e.timeStamp); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat && !btn.disabled) btn.click(); }
+        else if (e.key === 'Backspace') { e.preventDefault(); if (!e.repeat) clear(); }
+      };
+      keyup = e => { if (e.key === ' ') { e.preventDefault(); release(e.timeStamp); } };
       if (ab) setTimeout(ab.auto, 300);
     } else if (q.t === 'match') {
       // Kolom KIRI = akhir ayat / nomor ayat (tombol 1-5), kolom KANAN = awal ayat (tombol Q W E R T). Tiap pasangan diperiksa server.

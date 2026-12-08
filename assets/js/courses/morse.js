@@ -1,7 +1,7 @@
 'use strict';
 // Modul course Morse: peta belajar bersection, layar pengantar (dengan contoh bunyi), pemutar bunyi (Web Audio), dan hint istilah. Sesi kuis memakai quiz.js.
 // Memakai pembantu peta dari courses/tahfidz.js (nodeSvg, chestSvg) yang dimuat dalam halaman yang sama.
-const MR_CLS = { 101: 6, 102: 1, 103: 2, 104: 4, 105: 5, 106: 7, 107: 8, 108: 10, 201: 3, 202: 9, 203: 5, 204: 7, 205: 10, 301: 1, 302: 2, 303: 4, 304: 6, 305: 8, 306: 10, 401: 3 };   // warna unit: kelas .uN di app.css
+const MR_CLS = { 101: 6, 102: 1, 103: 2, 104: 4, 105: 5, 106: 7, 107: 8, 108: 10, 201: 3, 202: 9, 203: 5, 204: 7, 205: 10, 301: 1, 302: 2, 303: 4, 304: 6, 305: 8, 306: 10, 401: 3, 402: 5 };   // warna unit: kelas .uN di app.css
 
 // ---------- Pemutar bunyi ----------
 // Jadwal dari server: {ev:[[mulai_ms, durasi_ms], ...], total}. Dijadwalkan sekaligus pada jam AudioContext (bukan setTimeout) agar irama tepat.
@@ -26,7 +26,12 @@ const MorseAudio = (() => {
     o.onended = () => { if (osc === o) osc = null; res(); };
     osc = o; o.start(t0); o.stop(t0 + spec.total * k / 1000 + 0.12);
   });
-  return { play, stop, ready: () => !!ctx && ctx.state === 'running' };
+  const hold = (tone = 650) => {   // nada pengiring selama kunci ditekan; release() menghentikannya
+    const c = ensure(); stop(); const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = tone; g.gain.value = 0; o.connect(g).connect(c.destination);
+    const t = c.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.005); o.start(t);
+    return { release() { const t1 = c.currentTime; g.gain.setValueAtTime(0.5, t1); g.gain.linearRampToValueAtTime(0, t1 + 0.01); o.stop(t1 + 0.02); } };
+  };
+  return { play, stop, hold, ready: () => !!ctx && ctx.state === 'running' };
 })();
 
 // ---------- Layar pengantar: tampil sekali per level; tombol "Lihat lagi" di popup membukanya kembali ----------
@@ -130,10 +135,10 @@ Courses.morse = {
   home: () => mrHome(),
   glossary: null,   // diisi dari api glossary saat peta dibuka; dipakai hintify untuk [[istilah]]
   audio: MorseAudio,   // dipakai quiz.js untuk soal bersuara
-  statCards: (s, card) => [card('check', `${s.unitDone ?? 0}/${s.unitTotal ?? 20}`, 'Unit Morse selesai'), card('target', `${s.levelDone ?? 0}/${s.levelTotal ?? 120}`, 'Level Morse selesai')],
+  statCards: (s, card) => [card('check', `${s.unitDone ?? 0}/${s.unitTotal ?? 21}`, 'Unit Morse selesai'), card('target', `${s.levelDone ?? 0}/${s.levelTotal ?? 126}`, 'Level Morse selesai')],
   achievements: s => [{ icon: 'bolt', title: 'Pendengar Pertama', steps: [1, 6, 20, 46], text: n => `Selesaikan ${n} level Morse`, val: () => s.levelDone ?? 0 },
     { icon: 'trophy', title: 'Alfabet Lengkap', steps: [1, 4, 7], text: n => `Selesaikan ${n} unit huruf Morse`, val: () => Math.min(7, s.unitDone ?? 0) },
     { icon: 'target', title: 'Penyalin Angka', steps: [1, 4], text: n => `Selesaikan ${n} unit angka dan tanda baca Morse`, val: () => s.angkaDone ?? 0 },
     { icon: 'check', title: 'Penyampai Pesan', steps: [1, 5], text: n => `Selesaikan ${n} unit kata dan pesan Morse`, val: () => s.kataDone ?? 0 }],
-  summary: s => `${s.unitDone ?? 0}/${s.unitTotal ?? 20} unit selesai`,
+  summary: s => `${s.unitDone ?? 0}/${s.unitTotal ?? 21} unit selesai`,
 };

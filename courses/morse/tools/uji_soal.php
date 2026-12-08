@@ -132,15 +132,18 @@ function check(array $q, int $u, int $lv, array $ctx) {
         if ($k === 'pasangarti') { foreach ($q['right'] as $r) { $l = null; foreach ($q['left'] as $x) if ($x['id'] === $r['id']) $l = $x; if (($ARTI[$r['text']] ?? null) !== $l['text']) bad("pasangarti: {$r['text']} dipasangkan dengan {$l['text']}", $q); } }
         else foreach ($q['right'] as $r) { $l = null; foreach ($q['left'] as $x) if ($x['id'] === $r['id']) $l = $x; $ch = $r['text']; $di = implode('-', array_map(fn($c) => $c === '-' ? 'dah' : 'di', str_split($REF[$ch])));
             $di = preg_replace('/di$/', 'dit', $di); if ($l['text'] !== $di) bad("pasang: $ch dipasangkan dengan {$l['text']}, seharusnya $di", $q); if (!$inSet($ch)) bad("pasang: simbol $ch belum dipelajari", $q); }
-    } elseif ($t === 'send') {
+    } elseif ($t === 'calib') {
+        if ($k !== 'calib' || $q['ans'] !== '' || strpos($q['title'], 'lima kali') === false) bad('calib: bentuk soal kalibrasi', $q);
+    } elseif ($t === 'send' || $t === 'key') {
         $isW = strlen($q['ans']) > 1; $L = str_split($q['ans']);
         foreach ($L as $c) if (!isset($REF[$c]) || !ctype_alpha($c)) bad('send: ans harus huruf', $q);
         if ($isW && !in_array($q['ans'], mrWords(), true)) bad('send: kata tidak ada di bank', $q);
-        if ($k === 'kirim') {
+        if ($t === 'key' && ($q['th'] ?? null) !== [2, 2.5, 8]) bad('key: ambang waktu', $q); if ($t === 'send' && isset($q['th'])) bad('send: tidak boleh memuat th', $q);
+        if ($k === 'kirim' || $k === 'kunci') {
             if (($q['show'] ?? null) !== $q['ans']) bad('kirim: show harus sama dengan ans', $q);
             $want = 'Pola: ' . strtr($REF[$q['ans']] ?? '', ['.' => '·', '-' => '−']); if (isset($q['hint']) && strncmp($q['hint'], $want, strlen($want)) !== 0) bad('kirim: pola petunjuk salah', $q);
             if (isset($q['hint']) && $isW) bad('kirim: petunjuk hanya untuk satu huruf', $q); if (isset($q['audio'])) bad('kirim: tidak boleh memuat audio', $q);
-        } elseif ($k === 'kirimd') {
+        } elseif ($k === 'kirimd' || $k === 'kuncid') {
             if (decode($q['audio']) !== $q['ans']) bad('kirimd: bunyi mengeja ' . decode($q['audio']) . ", jawaban {$q['ans']}", $q); if (isset($q['show'])) bad('kirimd: tidak boleh menampilkan jawaban', $q);
             if (($ctx['exam'] ? ($q['audio']['max'] ?? null) !== 3 : isset($q['audio']['max']))) bad('batas putar kirimd', $q);
         } else bad("jenis send tak dikenal $k", $q);
@@ -150,8 +153,19 @@ function check(array $q, int $u, int $lv, array $ctx) {
 // ---- penerjemah jawaban kirim (morse_decode) ----
 foreach ($REF as $ch => $pt) if (morse_decode($pt)['text'] !== (string)$ch) bad("morse_decode huruf $ch");
 if (morse_decode('.- -... / -.-. -..')['text'] !== 'AB CD' || morse_decode('......')['text'] !== '?' || morse_decode('')['text'] !== '' || morse_decode('  /  / ')['text'] !== '' || morse_decode('.-   -...')['text'] !== 'AB') bad('morse_decode kasus khusus');
+// ---- pembaca ketukan (mrKeyRead): ketukan manusia yang bervariasi tetap terbaca benar ----
+for ($r = 0; $r < 3000; $r++) {
+    $u = mt_rand(60, 200); $txt = $r % 2 ? implode(' ', [str_shuffle('ETANMIORSUDK')[0] . str_shuffle('ETANMIORS')[0]]) : str_shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ')[0]; $ev = []; $t = mt_rand(0, 500);
+    $L = str_split(str_replace(' ', '', $txt)); foreach ($L as $li => $ch) {
+        if ($li) $t += $u * mt_rand(32, 60) / 10;   // jeda antarhuruf 3,2-6 satuan
+        foreach (str_split($REF[$ch]) as $pi => $sg) { if ($pi) $t += $u * mt_rand(5, 18) / 10; $d = $sg === '-' ? 3 * $u * mt_rand(80, 150) / 100 : $u * mt_rand(70, 150) / 100; $ev[] = [round($t, 1), round($t + $d, 1)]; $t += $d; }
+    }
+    $got = mrKeyRead($ev, (float)$u, [2, 2.5, 8])['text']; if ($got !== implode('', $L)) bad("mrKeyRead: u=$u kirim " . implode('', $L) . " terbaca $got");
+}
+$ev2 = [[0, 100], [900, 1000]]; if (mrKeyRead($ev2, 100.0, [2, 2.5, 8])['text'] !== 'E E') bad('mrKeyRead: jeda kata');
+if (mrKeyRead([[0, 100]], 100.0, [2, 2.5, 8])['text'] !== 'E' || mrKeyRead([[0, 250]], 100.0, [2, 2.5, 8])['text'] !== 'T' || mrKeyRead([[0, 150], [220, 450]], 100.0, [2, 2.5, 8])['text'] !== 'A') bad('mrKeyRead: batas dah/di');
 // ---- semua unit dan level ----
-foreach ([101, 102, 103, 104, 105, 106, 107, 108, 201, 202, 203, 204, 205, 301, 302, 303, 304, 305, 306, 401] as $u) { $m = mrUnitMeta($u);
+foreach ([101, 102, 103, 104, 105, 106, 107, 108, 201, 202, 203, 204, 205, 301, 302, 303, 304, 305, 306, 401, 402] as $u) { $m = mrUnitMeta($u);
     for ($lv = 1; $lv <= $m['levels']; $lv++) for ($r = 0; $r < $N; $r++) {
         $exam = $lv === $m['levels']; $n = $exam ? 15 : 10; $Q = mrGenQuestions($u, $lv, $n); $count += count($Q); if (count($Q) !== $n) bad("jumlah soal unit $u level $lv");
         foreach ($Q as $q) { check($q, $u, $lv, ['exam' => $exam]); $kinds[$q['kind']] = ($kinds[$q['kind']] ?? 0) + 1; }
