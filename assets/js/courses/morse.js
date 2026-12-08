@@ -1,7 +1,7 @@
 'use strict';
 // Modul course Morse: peta belajar bersection, layar pengantar (dengan contoh bunyi), pemutar bunyi (Web Audio), dan hint istilah. Sesi kuis memakai quiz.js.
 // Memakai pembantu peta dari courses/tahfidz.js (nodeSvg, chestSvg) yang dimuat dalam halaman yang sama.
-const MR_CLS = { 101: 6, 102: 1, 103: 2, 104: 4, 105: 5, 106: 7, 107: 8, 108: 10, 201: 3, 202: 9, 203: 5, 204: 7, 205: 10, 301: 1, 302: 2, 303: 4, 304: 6, 305: 8, 306: 10, 401: 3, 402: 5 };   // warna unit: kelas .uN di app.css
+const MR_CLS = { 101: 6, 102: 1, 103: 2, 104: 4, 105: 5, 106: 7, 107: 8, 108: 10, 201: 3, 202: 9, 203: 5, 204: 7, 205: 10, 301: 1, 302: 2, 303: 4, 304: 6, 305: 8, 306: 10, 401: 3, 402: 5, 403: 6, 404: 7, 405: 10 };   // warna unit: kelas .uN di app.css
 
 // ---------- Pemutar bunyi ----------
 // Jadwal dari server: {ev:[[mulai_ms, durasi_ms], ...], total}. Dijadwalkan sekaligus pada jam AudioContext (bukan setTimeout) agar irama tepat.
@@ -135,10 +135,10 @@ Courses.morse = {
   home: () => mrHome(),
   glossary: null,   // diisi dari api glossary saat peta dibuka; dipakai hintify untuk [[istilah]]
   audio: MorseAudio,   // dipakai quiz.js untuk soal bersuara
-  statCards: (s, card) => [card('check', `${s.unitDone ?? 0}/${s.unitTotal ?? 21}`, 'Unit Morse selesai'), card('target', `${s.levelDone ?? 0}/${s.levelTotal ?? 126}`, 'Level Morse selesai')],
+  statCards: (s, card) => [card('check', `${s.unitDone ?? 0}/${s.unitTotal ?? 24}`, 'Unit Morse selesai'), card('target', `${s.levelDone ?? 0}/${s.levelTotal ?? 144}`, 'Level Morse selesai')],
   achievements: s => [{ icon: 'bolt', title: 'Pendengar Pertama', steps: [1, 6, 20, 46], text: n => `Selesaikan ${n} level Morse`, val: () => s.levelDone ?? 0 },
     { icon: 'trophy', title: 'Alfabet Lengkap', steps: [1, 4, 7], text: n => `Selesaikan ${n} unit huruf Morse`, val: () => Math.min(7, s.unitDone ?? 0) },
     { icon: 'target', title: 'Penyalin Angka', steps: [1, 4], text: n => `Selesaikan ${n} unit angka dan tanda baca Morse`, val: () => s.angkaDone ?? 0 },
     { icon: 'check', title: 'Penyampai Pesan', steps: [1, 5], text: n => `Selesaikan ${n} unit kata dan pesan Morse`, val: () => s.kataDone ?? 0 }],
-  summary: s => `${s.unitDone ?? 0}/${s.unitTotal ?? 21} unit selesai`,
+  summary: s => `${s.unitDone ?? 0}/${s.unitTotal ?? 24} unit selesai`,
 };

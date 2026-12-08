@@ -3,7 +3,7 @@
 // ID unit = nomor section x 100 + nomor unit. Section 1 Huruf = 101-107 (unit inti: 4+4+4+4+4+3+3 huruf) dan 108 Ulasan (opsional).
 // Section 2 Angka dan tanda baca = 201 (angka 1-5), 202 (angka 6-0), 203 (jam, tanggal, nomor), 204 (tanda baca) dan 205 Ulasan (opsional); terbuka setelah semua unit inti Section 1 selesai.
 // Section 3 Kata dan pesan = 301 kata pendek (8 level), 302 kata panjang dan nama (8), 303 prosign (6), 304 singkatan (6), 305 pesan (8), 306 Ulasan (4, opsional); terbuka setelah unit inti Section 2 selesai.
-// Section 4 Kirim Morse (terbuka setelah unit inti Section 1 selesai): 401 Dua Tombol (6 level) sudah ada; 402 Kunci Tunggal (kalibrasi, 6 level) sudah ada; 403-405 (kirim kata, kirim pesan, ulasan) menyusul.
+// Section 4 Kirim Morse (terbuka setelah unit inti Section 1 selesai): 401 Dua Tombol (6 level) sudah ada; 402 Kunci Tunggal (kalibrasi), 403 Kirim Kata, 404 Kirim Pesan (angka, tanda baca, prosign), dan 405 Ulasan (opsional).
 // fungsi buka-kunci di bawah sudah bekerja lintas section.
 // Kunci progres (tabel progress, kolom node): V{level}.{lesson} lesson selesai | C{level} chest terbuka (dirham di kolom stars) | JUMP unit dilompati | I{level} pengantar sudah dilihat.
 function mrProgress($uid): array { return courseProgress((int)$uid, MR); }
@@ -32,6 +32,9 @@ function mrUnits(): array {
         306 => ['kind' => 'ulasan3', 'name' => 'Ulasan Kata dan Pesan', 'levels' => 4, 'sub' => 'Opsional: kata, kode, dan pesan'],
         401 => ['kind' => 'kirim2', 'name' => 'Dua Tombol', 'levels' => 6, 'sub' => 'Kirim huruf dan kata dengan tombol di dan dah'],
         402 => ['kind' => 'kunci', 'name' => 'Kunci Tunggal', 'levels' => 6, 'sub' => 'Satu area ketuk: pendek = di, panjang = dah'],
+        403 => ['kind' => 'kirimk', 'name' => 'Kirim Kata', 'levels' => 6, 'sub' => 'Jeda antarhuruf mulai dinilai'],
+        404 => ['kind' => 'kirimp', 'name' => 'Kirim Pesan', 'levels' => 8, 'sub' => 'Angka, tanda baca, dan prosign'],
+        405 => ['kind' => 'ulasan4', 'name' => 'Ulasan Kirim', 'levels' => 4, 'sub' => 'Opsional: kirim huruf, kata, dan pesan'],
     ];
 }
 function mrUnitMeta(int $u): array {
@@ -76,6 +79,11 @@ function mrLevelInfo(string $kind, int $lv): array {   // [judul, penjelasan]
         'kunci' => [1 => ['Kalibrasi dan huruf dengan pola', 'Ketuk lima kali untuk kalibrasi, lalu kirim huruf dengan satu kunci.'], 2 => ['Kirim huruf dari ingatan', 'Huruf ditampilkan tanpa pola.'],
             3 => ['Dengar lalu ketuk', 'Dengar satu huruf, lalu kirim dengan kunci.'], 4 => ['Kirim kata pendek', 'Kata 2–3 huruf; beri jeda antarhuruf.'],
             5 => ['Dengar lalu ketuk kata', 'Dengar kata, lalu kirim huruf demi huruf.'], 6 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']],
+        'kirimk' => [1 => ['Kata pendek dengan kunci', 'Kata 2–3 huruf; jeda antarhuruf mulai dinilai.'], 2 => ['Kata 3–5 huruf', 'Kirim kata yang ditampilkan.'], 3 => ['Dengar lalu kirim kata', 'Dengar kata 3–5 huruf, lalu kirim dengan kunci.'],
+            4 => ['Kata dan nama panjang', 'Kata 5–7 huruf dan nama.'], 5 => ['Dengar lalu kirim kata panjang', 'Dengar kata 4–6 huruf, lalu kirim.'], 6 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']],
+        'kirimp' => [1 => ['Kirim angka', 'Kirim 1–3 angka yang ditampilkan.'], 2 => ['Dengar lalu kirim angka', 'Dengar 2–4 angka, lalu kirim.'], 3 => ['Jam', 'Kirim jam (empat angka).'], 4 => ['Kata dengan tanda baca', 'Kata dengan titik, koma, atau tanda tanya.'],
+            5 => ['Dua kata', 'Dua kata dengan jeda kata yang jelas.'], 6 => ['Prosign', 'Kata ditutup prosign (AR, SK, AS): kirim tanpa jeda antarhuruf.'], 7 => ['Pesan pendek', 'Dengar pesan, lalu kirim kembali.'], 8 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']],
+        'ulasan4' => [1 => ['Ulasan huruf dan angka', 'Kirim huruf dan angka bercampur.'], 2 => ['Ulasan kata', 'Dengar kata, lalu kirim.'], 3 => ['Ulasan pesan', 'Kirim pesan yang ditampilkan.'], 4 => ['Ulasan akhir', 'Dengar pesan (kadang berprosign), lalu kirim.']],
         'ulasan3' => [1 => ['Ulasan kata', 'Kata pendek, kata panjang, dan nama.'], 2 => ['Ulasan prosign dan singkatan', 'Arti dan kode.'], 3 => ['Ulasan pesan', 'Pesan lengkap.'], 4 => ['Ulasan akhir', 'Semuanya, dengan jeda lebih rapat.']],
     ];
     return $T[$kind][$lv];

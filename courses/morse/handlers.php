@@ -112,7 +112,7 @@ function mrCal(int $uid): ?int {   // satuan waktu hasil kalibrasi (ms) atau nul
     $q = db()->prepare('SELECT best FROM progress WHERE user_id=? AND course=? AND unit=402 AND node=?'); $q->execute([$uid, MR, 'CAL']); $v = $q->fetchColumn(); return $v ? (int)$v : null;
 }
 function mrKeyRead(array $ev, float $u, array $th): array {   // ketukan [[tekan, lepas], ...] -> ['text' => teks, 'show' => pola, 'di' => rata-rata di, 'dah' => rata-rata dah]
-    static $INV; $INV ??= array_flip(mrPatterns()); $words = []; $letters = []; $cur = ''; $di = $dah = [];
+    static $INV; $INV ??= array_flip(mrPatterns()) + ['.-.-.' => '<AR>', '...-.-' => '<SK>', '.-...' => '<AS>', '...---...' => '<SOS>']; $words = []; $letters = []; $cur = ''; $di = $dah = [];   // prosign dikenali bila berpola persis
     foreach ($ev as $i => [$d, $up]) {
         if ($i) { $g = $d - $ev[$i - 1][1]; if ($g >= $th[1] * $u) { $letters[] = $cur; $cur = ''; if ($g >= $th[2] * $u) { $words[] = $letters; $letters = []; } } }
         $isDah = ($up - $d) >= $th[0] * $u; $cur .= $isDah ? '-' : '.'; if ($isDah) $dah[] = $up - $d; else $di[] = $up - $d;

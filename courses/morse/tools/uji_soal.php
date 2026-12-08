@@ -58,7 +58,7 @@ $p = mrSchedule('PARIS', 18, 18); if (abs($p['total'] - 43 * 1200 / 18) > 3) bad
 if (quiz_norm(' t e a ') !== 'TEA' || quiz_norm("te\na") !== 'TEA') bad('quiz_norm');
 
 function check(array $q, int $u, int $lv, array $ctx) {
-    global $REF, $UNITS, $PRO; $bank = array_merge(mrWords(), mrNames()); $IM = itemMap(); $kindOf = $u === 303 ? 'prosign' : 'singkatan'; $msgs = mrMessages(); $isUl = $u === 108; $t = $q['t']; $k = $q['kind'];
+    global $REF, $UNITS, $PRO; $bank = array_merge(mrWords(), mrNames()); $IM = itemMap(); $kindOf = $u === 303 ? 'prosign' : 'singkatan'; $msgs = mrMessages(); foreach ($msgs as $mg) foreach (preg_split('/[ .,?]+/', $mg) as $mw) if ($mw !== '') $bank[] = $mw; $isUl = $u === 108; $t = $q['t']; $k = $q['kind'];
     foreach (['title', 'full'] as $f) if (!isset($q[$f]) || trim($q[$f]) === '') bad("kosong: $f", $q);
     if (empty($q['ltr'])) bad('ltr harus true', $q);
     $allowed = learned($isUl ? ([1 => 103, 2 => 105][$lv] ?? 107) : $u);
@@ -134,6 +134,19 @@ function check(array $q, int $u, int $lv, array $ctx) {
             $di = preg_replace('/di$/', 'dit', $di); if ($l['text'] !== $di) bad("pasang: $ch dipasangkan dengan {$l['text']}, seharusnya $di", $q); if (!$inSet($ch)) bad("pasang: simbol $ch belum dipelajari", $q); }
     } elseif ($t === 'calib') {
         if ($k !== 'calib' || $q['ans'] !== '' || strpos($q['title'], 'lima kali') === false) bad('calib: bentuk soal kalibrasi', $q);
+    } elseif ($t === 'key' && in_array($k, ['kuncit', 'kuncitd'], true)) {
+        $thx = $u === 403 ? [2, 2.3, 6] : [2, 2.2, 5]; if (($q['th'] ?? null) !== $thx) bad("kuncit: ambang waktu unit $u", $q);
+        $tok = fn(string $w) => preg_match_all('/<[A-Z]+>|./', $w, $mm) ? $mm[0] : [];
+        $tx = trim($q['ans']); $W = preg_split('/ +/', $tx); $pt = [];
+        foreach ($W as $w) { $g = []; foreach ($tok($w) as $tk) { $g[] = $tk[0] === '<' ? ($PRO[trim($tk, '<>')] ?? '?') : ($REF[$tk] ?? '?'); } $pt[] = implode(' ', $g); } $want = implode(' / ', $pt);
+        if (strpos($want, '?') !== false) bad('kuncit: simbol tak dikenal pada jawaban', $q);
+        if ($k === 'kuncit') { if (($q['show'] ?? null) !== preg_replace('/<([A-Z]+)>/', '⟨$1⟩', $q['ans'])) bad('kuncit: show tidak cocok dengan ans', $q); if (isset($q['audio'])) bad('kuncit: tidak boleh memuat audio', $q); }
+        else { if (isset($q['show'])) bad('kuncitd: tidak boleh menampilkan jawaban', $q); $got = decodeP($q['audio']); if ($got !== $want) bad("kuncitd: bunyi $got bukan $want", $q);
+            if (($ctx['exam'] ? ($q['audio']['max'] ?? null) !== 3 : isset($q['audio']['max']))) bad('batas putar kuncitd', $q); }
+        foreach ($W as $w) { $core = preg_replace('/<[A-Z]+>|[.,?]/', '', $w); if ($core === '') continue; if (ctype_digit($core)) { if (strlen($core) > 8) bad('kuncit: angka terlalu panjang', $q); } elseif (!(strlen($core) === 1 && $u === 405) && !in_array($core, $bank, true)) bad("kuncit: kata $core tidak ada di bank", $q); }
+        if (str_contains($tx, '<') && !preg_match('/^[A-Z]+ <(AR|SK|AS)>$/', $tx)) bad('kuncit: bentuk prosign', $q);
+        if (count($W) >= 3 && !in_array($tx, $msgs, true)) bad('kuncit: pesan tidak ada di bank', $q);
+        if (preg_match('/^\d{4}$/', $tx) && !validFmt('jam', $tx) && $u !== 405 && $lv !== 1) { /* angka 4 digit bukan jam: hanya sah pada soal angka */ }
     } elseif ($t === 'send' || $t === 'key') {
         $isW = strlen($q['ans']) > 1; $L = str_split($q['ans']);
         foreach ($L as $c) if (!isset($REF[$c]) || !ctype_alpha($c)) bad('send: ans harus huruf', $q);
@@ -162,10 +175,20 @@ for ($r = 0; $r < 3000; $r++) {
     }
     $got = mrKeyRead($ev, (float)$u, [2, 2.5, 8])['text']; if ($got !== implode('', $L)) bad("mrKeyRead: u=$u kirim " . implode('', $L) . " terbaca $got");
 }
+for ($r = 0; $r < 3000; $r++) {   // pesan lengkap (angka, tanda baca, prosign, jeda kata) dengan variasi manusia
+    $u = mt_rand(60, 200); $pool = array_merge(mrMessages(), ['KIRIM <AR>', 'ITU ANAK <SK>', 'TUNGGU <AS>', 'BEBEK.', 'KAMI, DATANG', '1432', '071226', 'ADA 25 ORANG DI POSKO.']); $txt = mrPick($pool); $ev = []; $t = mt_rand(0, 500); $firstW = true;
+    foreach (preg_split('/ +/', $txt) as $w) {
+        if (!$firstW) $t += $u * mt_rand(70, 110) / 10; $firstW = false; $firstL = true;
+        preg_match_all('/<[A-Z]+>|./', $w, $mm);
+        foreach ($mm[0] as $tk) { if (!$firstL) $t += $u * mt_rand(32, 48) / 10; /* jeda huruf 3,2-4,8 satuan, di bawah batas kata 5 */ $firstL = false; $pat = $tk[0] === '<' ? $PRO[trim($tk, '<>')] : $REF[$tk];
+            foreach (str_split($pat) as $pi => $sg) { if ($pi) $t += $u * mt_rand(5, 18) / 10; $d = $sg === '-' ? 3 * $u * mt_rand(80, 150) / 100 : $u * mt_rand(70, 150) / 100; $ev[] = [round($t, 1), round($t + $d, 1)]; $t += $d; } }
+    }
+    $got = mrKeyRead($ev, (float)$u, [2, 2.2, 5])['text']; if ($got !== $txt) bad("mrKeyRead pesan: u=$u kirim '$txt' terbaca '$got'");
+}
 $ev2 = [[0, 100], [900, 1000]]; if (mrKeyRead($ev2, 100.0, [2, 2.5, 8])['text'] !== 'E E') bad('mrKeyRead: jeda kata');
 if (mrKeyRead([[0, 100]], 100.0, [2, 2.5, 8])['text'] !== 'E' || mrKeyRead([[0, 250]], 100.0, [2, 2.5, 8])['text'] !== 'T' || mrKeyRead([[0, 150], [220, 450]], 100.0, [2, 2.5, 8])['text'] !== 'A') bad('mrKeyRead: batas dah/di');
 // ---- semua unit dan level ----
-foreach ([101, 102, 103, 104, 105, 106, 107, 108, 201, 202, 203, 204, 205, 301, 302, 303, 304, 305, 306, 401, 402] as $u) { $m = mrUnitMeta($u);
+foreach ([101, 102, 103, 104, 105, 106, 107, 108, 201, 202, 203, 204, 205, 301, 302, 303, 304, 305, 306, 401, 402, 403, 404, 405] as $u) { $m = mrUnitMeta($u);
     for ($lv = 1; $lv <= $m['levels']; $lv++) for ($r = 0; $r < $N; $r++) {
         $exam = $lv === $m['levels']; $n = $exam ? 15 : 10; $Q = mrGenQuestions($u, $lv, $n); $count += count($Q); if (count($Q) !== $n) bad("jumlah soal unit $u level $lv");
         foreach ($Q as $q) { check($q, $u, $lv, ['exam' => $exam]); $kinds[$q['kind']] = ($kinds[$q['kind']] ?? 0) + 1; }

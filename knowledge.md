@@ -3,7 +3,7 @@
 Catatan semua informasi, pengetahuan, kebutuhan, dan keputusan yang diberikan pengguna selama pengembangan HafidzQuiz. Dipakai sebagai ingatan proyek: siapa pun (atau sesi berikutnya) yang melanjutkan pengembangan bisa memahami *mengapa* aplikasi dibuat begini.
 
 > **Aturan pemeliharaan:** setiap kali pengguna meminta sesuatu, dokumen ini dan `README.md` diperbarui (permintaan baru dicatat di bagian 11, informasi baru masuk ke bagian yang sesuai, pertanyaan yang terjawab dipindahkan dari bagian 9).
-> Terakhir diperbarui: 7 Desember 2026 (setelah permintaan P33).
+> Terakhir diperbarui: 8 Desember 2026 (setelah permintaan P34).
 
 **Cara membaca:** bagian 1–7 adalah sumber kebenaran dari pengguna. Bagian 8 berisi asumsi Claude yang **belum dikonfirmasi** dan boleh diubah kapan saja. Rujukan `[P#]` mengarah ke riwayat permintaan di bagian 11.
 
@@ -156,7 +156,7 @@ Kursus baru **Pawukon** (kalender Jawa). Semua poin di bawah berasal dari penggu
 
 ---
 
-### 4.12 Kursus Morse [P28–P33]
+### 4.12 Kursus Morse [P28–P34]
 Kursus baru **Morse**. Poin pengguna (P28): rancangan alur belajar; **jawaban boleh diketik** ("Ya"); **mengirim Morse** (menekan tombol) sebagai cara menjawab diinginkan nanti, tidak dari tahap awal; **ejaan umum**, tidak khusus Pramuka atau radioamatir. Lalu "Silakan buat rancangannya" (dibuat sebagai dokumen "Rancangan Course Morse – HafidzQuiz") dan "Lanjutkan" (P29: implementasi tahap 1).
 - **Rancangan** (disetujui secara umum): 4 section, 24 unit. Section 1 Huruf (101–107 inti, 108 ulasan), Section 2 Angka dan tanda baca (201–205), Section 3 Kata dan pesan (301–306), Section 4 Kirim Morse (401–405). Prinsip: bunyi dulu bukan bentuk, huruf cepat dan jeda panjang (Farnsworth), huruf baru sedikit demi sedikit, huruf lama terus kembali.
 - **Tahap 1 (diimplementasikan di P29)**: Section 1 saja, 8 unit dan 46 level; urutan huruf E T A N / M I O R / S U D K / G W H L / F B P V / C J Q / X Y Z. Kecepatan huruf 18 wpm, efektif 5 sampai 11 wpm. Enam jenis soal (dengar, ritme, pasang, grup, salin, kata). Ujian dan tes lompat membatasi bunyi utama 3 putaran.
@@ -164,6 +164,7 @@ Kursus baru **Morse**. Poin pengguna (P28): rancangan alur belajar; **jawaban bo
 - **Tahap 3 (diimplementasikan di P31)**: Section 3 Kata dan pesan, 6 unit dan 40 level (301 kata pendek, 302 kata panjang dan nama, 303 prosign, 304 singkatan umum, 305 pesan lengkap, 306 ulasan opsional); total 19 unit, 114 level. Bank data `kata.json`, `nama.json`, `pesan.json`, `istilah.json`. Prosign dikirim tanpa jeda antarhuruf (token `<AR>`). Kecepatan efektif 12 sampai 18 wpm. Keputusan: kata Inggris tidak dipakai; daftar singkatan kecil dan tetap. Pencapaian Penyampai Pesan.
 - **Tahap 4a (diimplementasikan di P32)**: Section 4 Kirim Morse, baru unit 401 Dua Tombol (6 level; tombol di/dah/Huruf berikut/Hapus, tanpa penilaian waktu); terbuka setelah unit inti Section 1. Total 20 unit, 120 level. Tipe soal platform baru `send`: klien mengirim kejadian mentah, server menerjemahkan lewat hook manifest `decode` dan menilai. Unit 402-405 (kunci tunggal dan kalibrasi, kirim kata, kirim pesan, ulasan) belum dibuat.
 - **Tahap 4b (diimplementasikan di P33)**: Section 4 unit 402 Kunci Tunggal (6 level; satu area ketuk; kalibrasi lima ketukan di awal level 1 lesson 1, satuan tersimpan per pengguna). Total 21 unit, 126 level. Tipe soal platform baru `key` dan `calib` (ketukan mentah, dinilai server lewat hook `judge`); ambang: dah ≥ 2 satuan, huruf ≥ 2,5 satuan, kata ≥ 8 satuan. Kalibrasi gagal tidak mengurangi nyawa. Unit 403-405 belum dibuat.
+- **Tahap 4c (diimplementasikan di P34)**: unit 403 Kirim Kata (6 level), 404 Kirim Pesan (8 level; angka, jam, tanda baca, prosign `<AR>/<SK>/<AS>` tanpa jeda huruf, pesan), 405 Ulasan Kirim (4 level, opsional). Jenis soal `kuncit`/`kuncitd`; ambang 403 [2, 2.3, 6], 404/405 [2, 2.2, 5]; `mrKeyRead` mengenali prosign dari pola persis. Total 24 unit, 144 level.
 - **Perubahan platform**: tipe soal `type`, bidang `audio` dan `optAudio`, pemutar bunyi per course (`Courses.<id>.audio`), gaya tombol putar dan kolom ketik.
 
 ## 5. Preferensi visual dan referensi
@@ -365,6 +366,7 @@ Paket npm `quran-meta` (daftar rub dan halaman mushaf Hafs) dan data hizb dari Q
 | P31 | "Lanjutkan" (tahap 3) | Section 3 Morse (301–306) diimplementasikan: kata, nama, prosign, singkatan, pesan lengkap, ulasan; bank data, generator, pengantar, pencapaian, uji generator/API/browser, dokumentasi |
 | P32 | "Lanjutkan" (tahap 4a) | Section 4 Morse unit 401 (dua tombol) diimplementasikan; tipe soal `send` dan hook `decode`; uji generator/API/browser, dokumentasi |
 | P33 | "Lanjutkan" (402) | Section 4 Morse unit 402 (kunci tunggal, kalibrasi) diimplementasikan; tipe soal `key`/`calib` dan hook `judge`; uji generator (pembaca ketukan), API (validasi, kalibrasi), browser (ketukan pointer) |
+| P34 | "Lanjutkan" (403–405) | Section 4 Morse unit 403 Kirim Kata, 404 Kirim Pesan, 405 Ulasan Kirim diimplementasikan (soal `kuncit`/`kuncitd`, prosign, jeda kata); uji generator (termasuk simulasi ketukan pesan lengkap), API, browser lulus |
 
 ---
 

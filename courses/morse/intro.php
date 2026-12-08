@@ -121,6 +121,16 @@ function mrIntro(int $unit, int $lv): ?array {
         ['p' => 'Kunci Morse sebenarnya hanya satu tombol: tekanan pendek = di, tekanan panjang = dah. Di unit ini kamu mengetuk satu area besar di layar (di PC: tahan Spasi).'],
         ['ol' => ['Kalibrasi: ketuk pendek lima kali dengan ritme yang nyaman. Rata-rata ketukanmu menjadi satu satuan waktu.', 'Dah adalah tekanan sekitar tiga kali lebih lama dari di.', 'Beri jeda sedikit lebih panjang di antara huruf daripada di dalam huruf.', 'Layar menampilkan pratinjau bacaan kirimanmu; server yang menentukan hasil akhirnya.']],
         ['ul' => ['Toleransinya lebar: ketukan tidak perlu sempurna, yang penting jelas pendek atau panjang.', 'Kalibrasi tidak mengurangi nyawa bila gagal; ulangi sampai ketukannya rata.', 'Tombol Ulangi menghapus ketukan di soal yang sedang dikerjakan.']]]];
+    if ($m['kind'] === 'kirimk') return ['title' => 'Mengirim kata', 'blocks' => [
+        ['p' => 'Sekarang jeda mulai dinilai lebih ketat: antarhuruf harus terasa lebih panjang daripada di dalam huruf (kira-kira tiga kali satu ketukan di).'],
+        ['ul' => ['Pratinjau di layar menunjukkan bagaimana kirimanmu akan dibaca; kosongkan dengan Ulangi bila ragu.', 'Ritme yang tetap lebih penting daripada cepat. Tempomu mengikuti kalibrasi di unit 402.', 'Pada soal dengar-lalu-kirim, putar ulang secukupnya lalu kirim huruf demi huruf.']]]];
+    if ($m['kind'] === 'kirimp') return ['title' => 'Mengirim pesan', 'blocks' => [
+        ['p' => 'Pesan memuat angka, tanda baca, dua kata atau lebih, dan [[prosign]]. Jeda antarkata harus jelas lebih panjang (kira-kira tujuh kali satu ketukan di).'],
+        ['table' => ['head' => ['Prosign', 'Pola', 'Arti'], 'rows' => array_map(fn($x) => [$x['kode'], mrDots(mrTokPat($x['tok'])), $x['arti']], array_filter(mrItems('prosign'), fn($x) => in_array($x['kode'], ['AR', 'SK', 'AS'], true)))]],
+        ['ul' => ['Prosign ditulis ⟨AR⟩ di layar: kirim semua bunyinya tanpa jeda antarhuruf (AR = di-dah-di-dah-dit).', 'Angka dan tanda baca dikirim seperti huruf; polanya ada di Section 2.', 'Server membaca ketukanmu dengan toleransi yang sedikit lebih ketat daripada unit sebelumnya.']]]];
+    if ($m['kind'] === 'ulasan4') return ['title' => 'Ulasan mengirim', 'blocks' => [
+        ['p' => 'Ulasan ini opsional dan tidak menahan unit lain: kirim huruf, angka, kata, dan pesan dengan kunci.'],
+        ['ul' => ['Jaga tempo yang tetap dan jeda antarhuruf serta antarkata yang jelas.', 'Prosign dikirim tanpa jeda antarhuruf.']]]];
     $N = mrNewLetters($unit); if (!$N) return null;
     return ['title' => 'Huruf baru: ' . implode(' ', $N), 'blocks' => [
         ['p' => 'Dengarkan tiap huruf dulu, lalu hafalkan iramanya.'], mrLetterTable($N), mrLetterAudio($N), ['ul' => mrUnitTips($unit)]]];
