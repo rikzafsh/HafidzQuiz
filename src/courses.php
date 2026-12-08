@@ -7,6 +7,7 @@
 //   boot     : berkas (relatif terhadap folder course) yang memuat kode course; dimuat hanya saat course dipakai
 //   api      : fungsi ($aksi, $user, $in, $course) yang menangani aksi khusus course; memanggil out() bila aksi dikenali
 //   finish   : fungsi ($user, $attempt, $benarPercobaanPertama, $totalSoal): array hasil sesi kuis (XP, bintang, dst.)
+//   decode   : (opsional, untuk soal 'send') fungsi (string kejadian mentah): ['text' => teks terbaca, 'show' => tampilan]; server memakainya untuk menilai jawaban kirim
 //   profile  : fungsi ($user): array statistik untuk halaman profil
 //   categories: daftar kategori course (mis. ['kalender','budaya']); dasar pencapaian lintas course (lihat categoryTotals)
 //   stats    : fungsi (int $uid): ['levels' => level selesai, 'units' => unit selesai]; dipakai bila course punya kategori

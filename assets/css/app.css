@@ -301,3 +301,12 @@ a.btn,.pact .btn{display:flex;align-items:center;justify-content:center;gap:10px
 .aex{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.aex .abtn small{font-weight:600;opacity:.8}
 .tin{width:100%;box-sizing:border-box;font-size:28px;font-weight:800;letter-spacing:4px;text-align:center;text-transform:uppercase;padding:14px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--bg);color:var(--fg)}
 .tin:focus{outline:0;border-color:var(--selb)}
+
+/* soal kirim (Morse dua tombol) */
+.sbox{min-height:56px;box-sizing:border-box;width:100%;font-size:30px;font-weight:800;letter-spacing:3px;text-align:center;padding:10px 12px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--bg);color:var(--fg);margin:8px 0 12px;word-break:break-all}
+.skeys{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.skeys.two{grid-template-columns:1fr 1fr}
+.skey{border:0;border-bottom:5px solid var(--gd);background:var(--g);color:#fff;border-radius:16px;padding:18px 8px;font-size:44px;font-weight:800;line-height:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.skey small{display:block;font-size:13px;font-weight:700;opacity:.85;margin-top:4px}
+.skey.dah{background:var(--sel);color:var(--fg);border-bottom-color:var(--selb)}
+.skey.alt{background:var(--soft);color:var(--fg);border-bottom-color:var(--line);font-size:15px;padding:12px 8px}
+.skey:active{transform:translateY(2px);border-bottom-width:3px}.skey:disabled{opacity:.5;cursor:not-allowed}

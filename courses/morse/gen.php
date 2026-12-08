@@ -184,6 +184,18 @@ function mrGenPesan(array $p, bool $type): array {
     return [mrChoiceQ('pesan', 'Dengarkan pesan ini, lalu pilih salinan yang benar:', $m, mrShuffle(array_merge([$m], $V)), "Pesannya: $m", ['audio' => $au]), "pc|$m"];
 }
 
+
+// ---------- Section 4: kirim Morse (soal 'send'; jawaban = pola per huruf, dipisah spasi; server yang menerjemahkan dan menilai) ----------
+function mrGenKirim(array $p, bool $heard): array {
+    $isWord = !empty($p['words']); $txt = $isWord ? mrPick($p['words']) : mrPick($p['letters']); $lt = mrChars($txt);
+    $pats = implode('  ', array_map(fn($c) => mrDots(mrPat($c)), $lt));
+    $full = ($isWord ? 'Katanya ' : 'Hurufnya ') . $txt . ': ' . ($isWord ? mrSpell($txt) : mrDots(mrPat($txt)) . ' (' . mrDi(mrPat($txt)) . ')');
+    if ($heard) return [array_merge(mrTypeQ('kirimd', $isWord ? 'Dengarkan kata ini, lalu kirim dengan tombol di dan dah:' : 'Dengarkan huruf ini, lalu kirim dengan tombol di dan dah:', $txt, $full, mrAudio($txt, $p['u'], $p['lv'])), ['t' => 'send']), "kd|$txt"];
+    $q = ['t' => 'send', 'ltr' => true, 'kind' => 'kirim', 'title' => $isWord ? 'Kirim kata ini dengan tombol di dan dah (tekan Huruf berikut di antara huruf):' : 'Kirim huruf ini dengan tombol di dan dah:', 'show' => $txt, 'ans' => $txt, 'full' => $full];
+    if (!empty($p['hint'])) $q['hint'] = 'Pola: ' . mrDots(mrPat($txt)) . '  (' . mrDi(mrPat($txt)) . ')';
+    return [$q, 'ks|' . $txt . '|' . (!empty($p['hint']) ? 'h' : '')];
+}
+
 // ---------- rencana per level ----------
 function mrS(string $code, array $p = [], int $w = 1): array { return ['code' => $code, 'p' => $p, 'w' => $w]; }
 function mrPlan(int $unit, int $lv): array {   // daftar "slot" berbobot (slot berbobot besar lebih sering muncul)
@@ -266,6 +278,12 @@ function mrPlan(int $unit, int $lv): array {   // daftar "slot" berbobot (slot b
         $S = match ($lv) { 1 => [$c([3, 4], ['digit' => false], 4)], 2 => [$c([3, 4], ['digit' => false], 2), $t([3, 4], ['digit' => false], 2)], 3 => [$t([3, 5], ['digit' => false], 3), $c([3, 5], ['digit' => false])],
             4 => [$t([3, 6], ['digit' => true], 3), $c([3, 6], ['digit' => true])], 5 => [$t([5, 7], [], 3), $c([5, 7])], 6 => [$t([2, 8], ['tanda' => true], 3), $c([2, 8], ['tanda' => true])],
             7 => [$t([5, 10], [], 3), $c([5, 10])], default => [$c([3, 10], [], 2), $t([3, 10], [], 3), $t([3, 10], ['digit' => true])] };
+    } elseif ($k === 'kirim2') {
+        $LT = mrLettersOnly(mrLearned($unit)); $EZ = array_merge(...array_map('mrNewLetters', [101, 102, 103])); $w = fn($a, $z) => mrWordsLen($a, $z); $b = $base + ['all' => mrLearned($unit), 'noun' => 'huruf'];
+        $ks = fn($x, $n = 1) => mrS('kirim', $b + $x, $n); $kd = fn($x, $n = 1) => mrS('kirimd', $b + $x, $n);
+        $S = match ($lv) { 1 => [$ks(['letters' => $EZ, 'hint' => true], 4)], 2 => [$ks(['letters' => $LT], 4)], 3 => [$kd(['letters' => $LT], 4)],
+            4 => [$ks(['words' => $w(2, 3)], 3), $ks(['letters' => $LT])], 5 => [$kd(['words' => $w(2, 4)], 4), $kd(['letters' => $LT])],
+            default => [$ks(['letters' => $LT]), $kd(['letters' => $LT]), $ks(['words' => $w(3, 4)], 2), $kd(['words' => $w(2, 5)], 2)] };
     } else {   // ulasan3
         $P = mrItems('prosign'); $A = mrItems('singkatan'); $W = array_merge(mrWordsLen(2, 8), mrNames()); $b = $base + ['all' => mrLearned($unit), 'noun' => ''];
         $kp = mrS('katap', $b + ['words' => $W], 2); $kt = mrS('kata', $b + ['words' => $W], 3); $it = fn($I) => array_merge($b, ['items' => $I, 'all' => $I]);
@@ -283,7 +301,7 @@ function mrSlotQuestion(array $s): array {
         'dengar' => mrGenDengar($p), 'ritme' => mrGenRitme($p), 'pasang' => mrGenPasang($p), 'grup' => mrGenGrup($p), 'salin' => mrGenSalin($p), 'kata' => mrGenSalin($p, true),
         'tanda1' => mrGenTanda($p, 1), 'tanda2' => mrGenTanda($p, 2),
         'katap' => mrGenKataPilih($p), 'frase' => mrGenFrase($p), 'arti' => mrGenArti($p), 'sandi' => mrGenSandi($p), 'pasangarti' => mrGenPasangArti($p), 'tulis' => mrGenTulis($p), 'akhir' => mrGenAkhir($p), 'tukar' => mrGenTukar($p),
-        'pesan:c' => mrGenPesan($p, false), 'pesan:t' => mrGenPesan($p, true),
+        'pesan:c' => mrGenPesan($p, false), 'pesan:t' => mrGenPesan($p, true), 'kirim' => mrGenKirim($p, false), 'kirimd' => mrGenKirim($p, true),
     };
 }
 function mrLimitPlays(array $Q, int $max = 3): array {   // ujian dan tes lompat: bunyi utama boleh diputar paling banyak $max kali (putaran pertama + 2 ulang)

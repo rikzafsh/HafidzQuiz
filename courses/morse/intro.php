@@ -112,6 +112,11 @@ function mrIntro(int $unit, int $lv): ?array {
         ['table' => ['head' => ['Prosign', 'Arti'], 'rows' => array_map(fn($x) => [$x['kode'], $x['arti']], mrItems('prosign'))]],
         ['table' => ['head' => ['Singkatan', 'Arti'], 'rows' => array_map(fn($x) => [$x['kode'], $x['arti']], mrItems('singkatan'))]],
         ['ul' => ['Prosign dikirim tanpa jeda antarhuruf; singkatan dikirim huruf demi huruf.']]]];
+    if ($m['kind'] === 'kirim2') return ['title' => 'Mengirim Morse dengan dua tombol', 'blocks' => [
+        ['p' => 'Kini giliranmu mengirim. Di unit ini kamu memakai dua tombol: [[di]] (·) dan [[dah]] (−). Tidak ada waktu yang dinilai: yang diperiksa hanya urutan di dan dah.'],
+        ['ol' => ['Tekan di atau dah sesuai huruf yang diminta; layar menampilkan hasil kirimanmu.', 'Pindah ke huruf berikutnya dengan tombol Huruf berikut. Tidak perlu menekannya setelah huruf terakhir.', 'Salah tekan? Tombol Hapus menghapus satu bunyi (atau satu jeda huruf).', 'Tekan Periksa. Server membaca kirimanmu dan memberi tahu apa yang diterimanya.']],
+        ['audio' => [['label' => 'A', 'sub' => 'di-dah', 'audio' => mrSchedule('A', 18, 18)], ['label' => 'N', 'sub' => 'dah-di', 'audio' => mrSchedule('N', 18, 18)]]],
+        ['ul' => ['Di PC: titik atau Z = di, strip atau X = dah, Spasi = huruf berikut, Backspace = hapus, Enter = periksa.', 'Setiap tekan terdengar sebagai nada pendek (di) atau panjang (dah).', 'Level terakhir memakai soal dengar lalu kirim: huruf atau kata dibunyikan, kamu mengirimkannya kembali.']]]];
     $N = mrNewLetters($unit); if (!$N) return null;
     return ['title' => 'Huruf baru: ' . implode(' ', $N), 'blocks' => [
         ['p' => 'Dengarkan tiap huruf dulu, lalu hafalkan iramanya.'], mrLetterTable($N), mrLetterAudio($N), ['ul' => mrUnitTips($unit)]]];

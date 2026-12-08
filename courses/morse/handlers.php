@@ -93,3 +93,13 @@ function morse_stats(int $uid): array {
     $pr = mrProgress($uid);
     return ['levels' => progressLevelsDone($pr), 'units' => count(array_filter(array_keys(mrUnits()), fn($u) => mrUnitDone($pr, $u)))];
 }
+
+// Menerjemahkan jawaban "kirim": pola per huruf dipisah spasi, kata dipisah "/" (mis. ".- -... / -.-."). Pola tak dikenal menjadi "?".
+function morse_decode(string $raw): array {
+    static $INV; $INV ??= array_flip(mrPatterns()); $words = []; $show = [];
+    foreach (explode('/', $raw) as $w) {
+        $gs = array_values(array_filter(preg_split('/ +/', trim($w)), fn($g) => $g !== '')); if (!$gs) continue;
+        $words[] = implode('', array_map(fn($g) => $INV[$g] ?? '?', $gs)); $show[] = implode('  ', array_map('mrDots', $gs));
+    }
+    return ['text' => implode(' ', $words), 'show' => implode('   /   ', $show)];
+}

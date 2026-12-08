@@ -98,6 +98,31 @@ async function session(unit, level, lesson, juz, kind = 'Thumn', opts = {}) {
       body.replaceChildren(title, ab ? ab.node : '', inp, el('p', { class: 'hint' }, 'Enter memeriksa · Enter pada kolom kosong memutar ulang'));
       keys = e => { if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) { if (!inp.value.trim()) ab?.play(); else if (!btn.disabled) btn.click(); } } };   // fokus di luar kolom
       setTimeout(() => { inp.focus({ preventScroll: true }); ab?.auto(); }, 300);
+    } else if (q.t === 'send') {   // jawaban dikirim dengan tombol (Morse dua tombol): di, dah, huruf berikut, hapus; server yang menerjemahkan dan menilai
+      let L = [''];
+      const sym = c => c === '.' ? '·' : '−', shown = () => L.map(x => [...x].map(sym).join('')).join('  ') || '\u00a0';
+      const box = el('div', { class: 'sbox', 'aria-live': 'polite' }, shown());
+      const sync = () => { box.textContent = shown(); btn.disabled = !L.some(Boolean); };
+      const tone = d => AU()?.play({ ev: [[0, d]], total: d }, { slow: false }).catch(() => {});   // nada pengiring saat menekan
+      const add = c => { L[L.length - 1] += c; tone(c === '.' ? 66 : 200); sync(); };
+      const nextL = () => { if (L[L.length - 1]) L.push(''); sync(); };
+      const del = () => { if (!L[L.length - 1] && L.length > 1) L.pop(); else L[L.length - 1] = L[L.length - 1].slice(0, -1); sync(); };
+      ua = () => L.filter(Boolean).join(' ');
+      const key = (cls, label, f, sub) => el('button', { class: 'skey ' + cls, type: 'button', onclick: f }, label, sub ? el('small', {}, sub) : '');
+      const show = q.show ? el('div', { class: 'ctx' }, hintify(q.show)) : '';
+      body.replaceChildren(title, show, q.hint ? el('div', { class: 'ctx sm' }, q.hint) : '', ab ? ab.node : '', box,
+        el('div', { class: 'skeys' }, key('di', '·', () => add('.'), 'di'), key('dah', '−', () => add('-'), 'dah')),
+        el('div', { class: 'skeys two' }, key('nx alt', 'Huruf berikut', nextL), key('bs alt', '⌫ Hapus', del)),
+        el('p', { class: 'hint' }, 'Papan ketik: . atau Z = di · - atau X = dah · Spasi = huruf berikut · Backspace = hapus · Enter = periksa'));
+      keys = e => {
+        if (e.repeat) return; const k = e.key;
+        if (k === '.' || k === 'z' || k === 'Z' || k === 'ArrowLeft') { e.preventDefault(); add('.'); }
+        else if (k === '-' || k === 'x' || k === 'X' || k === 'ArrowRight') { e.preventDefault(); add('-'); }
+        else if (k === ' ') { e.preventDefault(); nextL(); }
+        else if (k === 'Backspace') { e.preventDefault(); del(); }
+        else if (k === 'Enter') { e.preventDefault(); if (!btn.disabled) btn.click(); }
+      };
+      if (ab) setTimeout(ab.auto, 300);
     } else if (q.t === 'match') {
       // Kolom KIRI = akhir ayat / nomor ayat (tombol 1-5), kolom KANAN = awal ayat (tombol Q W E R T). Tiap pasangan diperiksa server.
       const rtl = q.rmode === 'ar';

@@ -3,11 +3,12 @@
 // ID unit = nomor section x 100 + nomor unit. Section 1 Huruf = 101-107 (unit inti: 4+4+4+4+4+3+3 huruf) dan 108 Ulasan (opsional).
 // Section 2 Angka dan tanda baca = 201 (angka 1-5), 202 (angka 6-0), 203 (jam, tanggal, nomor), 204 (tanda baca) dan 205 Ulasan (opsional); terbuka setelah semua unit inti Section 1 selesai.
 // Section 3 Kata dan pesan = 301 kata pendek (8 level), 302 kata panjang dan nama (8), 303 prosign (6), 304 singkatan (6), 305 pesan (8), 306 Ulasan (4, opsional); terbuka setelah unit inti Section 2 selesai.
-// Section 4 (kirim Morse) menyusul; fungsi buka-kunci di bawah sudah bekerja lintas section.
+// Section 4 Kirim Morse (terbuka setelah unit inti Section 1 selesai): 401 Dua Tombol (6 level) sudah ada; 402-405 (kunci tunggal, kata, pesan, ulasan) menyusul.
+// fungsi buka-kunci di bawah sudah bekerja lintas section.
 // Kunci progres (tabel progress, kolom node): V{level}.{lesson} lesson selesai | C{level} chest terbuka (dirham di kolom stars) | JUMP unit dilompati | I{level} pengantar sudah dilihat.
 function mrProgress($uid): array { return courseProgress((int)$uid, MR); }
 
-function mrSections(): array { return [1 => ['name' => 'Huruf'], 2 => ['name' => 'Angka dan tanda baca'], 3 => ['name' => 'Kata dan pesan']]; }
+function mrSections(): array { return [1 => ['name' => 'Huruf'], 2 => ['name' => 'Angka dan tanda baca'], 3 => ['name' => 'Kata dan pesan'], 4 => ['name' => 'Kirim Morse']]; }
 function mrUnits(): array {
     return [
         101 => ['kind' => 'huruf', 'name' => 'E T A N', 'levels' => 6, 'sub' => 'Empat huruf pertama'],
@@ -29,6 +30,7 @@ function mrUnits(): array {
         304 => ['kind' => 'singkatan', 'name' => 'Singkatan Umum', 'levels' => 6, 'sub' => 'CQ, DE, QTH, QSL, TNX, 73, 88'],
         305 => ['kind' => 'pesan', 'name' => 'Pesan Lengkap', 'levels' => 8, 'sub' => 'Kalimat dengan angka dan tanda baca'],
         306 => ['kind' => 'ulasan3', 'name' => 'Ulasan Kata dan Pesan', 'levels' => 4, 'sub' => 'Opsional: kata, kode, dan pesan'],
+        401 => ['kind' => 'kirim2', 'name' => 'Dua Tombol', 'levels' => 6, 'sub' => 'Kirim huruf dan kata dengan tombol di dan dah'],
     ];
 }
 function mrUnitMeta(int $u): array {
@@ -67,12 +69,16 @@ function mrLevelInfo(string $kind, int $lv): array {   // [judul, penjelasan]
         'pesan' => [1 => ['Pesan pendek', 'Pesan 3–4 kata; pilih salinan yang benar.'], 2 => ['Pilih dan ketik', 'Pesan pendek: pilih, lalu ketik.'], 3 => ['Mengetik pesan', 'Salin pesan 3–5 kata.'],
             4 => ['Pesan dengan angka', 'Jam, tanggal, dan jumlah di dalam pesan.'], 5 => ['Pesan lebih panjang', 'Pesan 5–7 kata.'], 6 => ['Pesan dengan tanda baca', 'Koma dan tanda tanya ikut disalin.'],
             7 => ['Tempo penuh', 'Pesan panjang pada kecepatan hampir normal.'], 8 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']],
+        'kirim2' => [1 => ['Kirim huruf dengan pola', 'Tekan di dan dah sesuai pola yang ditampilkan.'], 2 => ['Kirim huruf dari ingatan', 'Huruf ditampilkan tanpa pola; kirim dengan tombol.'],
+            3 => ['Dengar lalu kirim', 'Dengar satu huruf, lalu kirim kembali dengan tombol.'], 4 => ['Kirim kata pendek', 'Kata 2–3 huruf; gunakan Huruf berikut di antara huruf.'],
+            5 => ['Dengar lalu kirim kata', 'Dengar kata, lalu kirim huruf demi huruf.'], 6 => ['Ujian unit', 'Campuran semua jenis soal; ujian akhir unit.']],
         'ulasan3' => [1 => ['Ulasan kata', 'Kata pendek, kata panjang, dan nama.'], 2 => ['Ulasan prosign dan singkatan', 'Arti dan kode.'], 3 => ['Ulasan pesan', 'Pesan lengkap.'], 4 => ['Ulasan akhir', 'Semuanya, dengan jeda lebih rapat.']],
     ];
     return $T[$kind][$lv];
 }
 function mrIntroLevels(int $u): array { return $u === 101 ? [1, 3, 5] : [1]; }   // level yang punya layar pengantar
 function mrEff(int $u, int $lv): int {
+    if ($u >= 400) return $lv >= 5 ? 12 : 10;   // Section 4: tempo bunyi soal dengar-lalu-kirim
     if ($u >= 300) {   // Section 3: 301-302 12/14 wpm; 303-306 14/15; pesan level 7-8 hingga 18 wpm (tanpa pelebaran jeda)
         if ($u === 305 && $lv >= 7) return 18; if ($u <= 302) return $lv >= 5 ? 14 : 12; return ($u === 306 ? $lv >= 4 : $lv >= 5) ? 15 : 14;
     }   // kecepatan efektif (wpm): jeda dilebarkan di awal (Farnsworth) lalu dirapatkan; kecepatan huruf tetap 18 wpm
@@ -84,7 +90,9 @@ function mrChestLevels(array $m): array { $o = []; if ($m['core']) for ($l = 4; 
 // ----- buka-kunci -----
 function mrUnitDone(array $pr, int $u): bool { $m = mrUnitMeta($u); return isset($pr["$u:V{$m['exam']}.4"]) || isset($pr["$u:JUMP"]); }
 function mrSectionDone(array $pr, int $s): bool { foreach (mrCoreUnits($s) as $c) if (!mrUnitDone($pr, $c)) return false; return true; }
-function mrSectionOpen(array $pr, int $s): bool { return $s <= 1 || (isset(mrSections()[$s - 1]) && mrSectionDone($pr, $s - 1)); }
+function mrSectionOpen(array $pr, int $s): bool {   // Section 4 (kirim) hanya butuh huruf: terbuka setelah unit inti Section 1 selesai; selebihnya setelah section sebelumnya
+    if ($s <= 1) return true; $prev = $s === 4 ? 1 : $s - 1; return isset(mrSections()[$prev]) && mrSectionDone($pr, $prev);
+}
 function mrUnitOpen(array $pr, int $u): bool {
     $m = mrUnitMeta($u); $s = $m['section']; if (!mrSectionOpen($pr, $s)) return false;
     if (!$m['core']) return mrSectionDone($pr, $s);                 // ulasan: terbuka setelah semua unit inti section selesai (tidak menahan apa pun)

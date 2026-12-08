@@ -38,6 +38,13 @@ function quiz_check(array $u, array $in): array {   // periksa satu jawaban (ata
         if ($ok) { $s['matched'][] = $l; if (count($s['matched']) === count($q['left'])) $s['done'] = true; }
         else { $s['tries']++; $s['miss'] = true; $hearts--; }
         $s['ua'] = ['kesalahan' => $s['tries']]; $s['last'] = $s['tries'] === 0;
+    } elseif ($q['t'] === 'send') {   // jawaban dikirim sebagai kejadian mentah (mis. Morse: "·−" per huruf, dipisah spasi); course yang menerjemahkan (hook 'decode') dan server yang menilai
+        $raw = $in['answer'] ?? ''; if (!is_string($raw) || !preg_match('#^[.\- /]{0,200}$#', $raw)) fail('Jawaban tidak valid.');
+        $c = courseGet((string)$at['course']) ?? fail('Kursus tidak dikenal.', 404); courseLoad($c);
+        $dec = (!empty($c['decode']) && function_exists($c['decode'])) ? ($c['decode'])($raw) : ['text' => '', 'show' => ''];
+        $ok = quiz_norm($dec['text']) === quiz_norm($q['ans']);
+        $s['tries']++; $s['ua'] = $raw; $s['last'] = $ok; if ($ok) $s['done'] = true; else { $s['miss'] = true; $hearts--; }
+        $q['full'] = ($ok || $dec['show'] === '' ? '' : 'Kamu kirim ' . $dec['show'] . ' (terbaca: ' . ($dec['text'] === '' ? 'kosong' : $dec['text']) . '). ') . $q['full'];
     } else {
         $ans = $in['answer'] ?? null;
         $ok = $q['t'] === 'fill' ? ($ans === $q['ans']) : ($q['t'] === 'type' ? (quiz_norm((string)$ans) === quiz_norm($q['ans'])) : ((string)$ans === $q['ans']));   // 'type' = jawaban diketik: huruf besar, tanpa spasi

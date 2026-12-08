@@ -132,11 +132,26 @@ function check(array $q, int $u, int $lv, array $ctx) {
         if ($k === 'pasangarti') { foreach ($q['right'] as $r) { $l = null; foreach ($q['left'] as $x) if ($x['id'] === $r['id']) $l = $x; if (($ARTI[$r['text']] ?? null) !== $l['text']) bad("pasangarti: {$r['text']} dipasangkan dengan {$l['text']}", $q); } }
         else foreach ($q['right'] as $r) { $l = null; foreach ($q['left'] as $x) if ($x['id'] === $r['id']) $l = $x; $ch = $r['text']; $di = implode('-', array_map(fn($c) => $c === '-' ? 'dah' : 'di', str_split($REF[$ch])));
             $di = preg_replace('/di$/', 'dit', $di); if ($l['text'] !== $di) bad("pasang: $ch dipasangkan dengan {$l['text']}, seharusnya $di", $q); if (!$inSet($ch)) bad("pasang: simbol $ch belum dipelajari", $q); }
+    } elseif ($t === 'send') {
+        $isW = strlen($q['ans']) > 1; $L = str_split($q['ans']);
+        foreach ($L as $c) if (!isset($REF[$c]) || !ctype_alpha($c)) bad('send: ans harus huruf', $q);
+        if ($isW && !in_array($q['ans'], mrWords(), true)) bad('send: kata tidak ada di bank', $q);
+        if ($k === 'kirim') {
+            if (($q['show'] ?? null) !== $q['ans']) bad('kirim: show harus sama dengan ans', $q);
+            $want = 'Pola: ' . strtr($REF[$q['ans']] ?? '', ['.' => '·', '-' => '−']); if (isset($q['hint']) && strncmp($q['hint'], $want, strlen($want)) !== 0) bad('kirim: pola petunjuk salah', $q);
+            if (isset($q['hint']) && $isW) bad('kirim: petunjuk hanya untuk satu huruf', $q); if (isset($q['audio'])) bad('kirim: tidak boleh memuat audio', $q);
+        } elseif ($k === 'kirimd') {
+            if (decode($q['audio']) !== $q['ans']) bad('kirimd: bunyi mengeja ' . decode($q['audio']) . ", jawaban {$q['ans']}", $q); if (isset($q['show'])) bad('kirimd: tidak boleh menampilkan jawaban', $q);
+            if (($ctx['exam'] ? ($q['audio']['max'] ?? null) !== 3 : isset($q['audio']['max']))) bad('batas putar kirimd', $q);
+        } else bad("jenis send tak dikenal $k", $q);
     } else bad("tipe $t", $q);
 }
 
+// ---- penerjemah jawaban kirim (morse_decode) ----
+foreach ($REF as $ch => $pt) if (morse_decode($pt)['text'] !== (string)$ch) bad("morse_decode huruf $ch");
+if (morse_decode('.- -... / -.-. -..')['text'] !== 'AB CD' || morse_decode('......')['text'] !== '?' || morse_decode('')['text'] !== '' || morse_decode('  /  / ')['text'] !== '' || morse_decode('.-   -...')['text'] !== 'AB') bad('morse_decode kasus khusus');
 // ---- semua unit dan level ----
-foreach ([101, 102, 103, 104, 105, 106, 107, 108, 201, 202, 203, 204, 205, 301, 302, 303, 304, 305, 306] as $u) { $m = mrUnitMeta($u);
+foreach ([101, 102, 103, 104, 105, 106, 107, 108, 201, 202, 203, 204, 205, 301, 302, 303, 304, 305, 306, 401] as $u) { $m = mrUnitMeta($u);
     for ($lv = 1; $lv <= $m['levels']; $lv++) for ($r = 0; $r < $N; $r++) {
         $exam = $lv === $m['levels']; $n = $exam ? 15 : 10; $Q = mrGenQuestions($u, $lv, $n); $count += count($Q); if (count($Q) !== $n) bad("jumlah soal unit $u level $lv");
         foreach ($Q as $q) { check($q, $u, $lv, ['exam' => $exam]); $kinds[$q['kind']] = ($kinds[$q['kind']] ?? 0) + 1; }

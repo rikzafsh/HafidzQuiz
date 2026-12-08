@@ -306,3 +306,5 @@ Tidak ada pustaka UI, bundler, atau modul ES; tidak ada tipe soal selain `choice
 
 ## 11. Menguji
 Tanpa proyek, kode course hanya bisa diperiksa secara statis (bagian 8). Untuk menjalankannya, unggah **zip proyek** (±95 KB) ke percakapan itu: ekstrak, letakkan berkas course, lalu `php -S localhost:8000` dan buka `app.php`. Pengujian API dapat memakai `curl` (`register` → `course_enroll` → `quiz` → `check` → `finish`).
+
+- **`send`** (soal kirim; dipakai Morse 401): klien mengirim `answer` berupa string kejadian mentah (karakter `.`, `-`, spasi, `/`, maks. 200). Course menyediakan hook manifest `decode` (`fn(string): ['text' => ..., 'show' => ...]`); server membandingkan `quiz_norm(text)` dengan `quiz_norm(ans)` dan menambahkan "Kamu kirim ..." ke umpan balik. Soal berisi `title`, `show` (opsional), `hint` (opsional), `ans`, `full`, dan boleh `audio`.
