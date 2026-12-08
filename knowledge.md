@@ -3,7 +3,7 @@
 Catatan semua informasi, pengetahuan, kebutuhan, dan keputusan yang diberikan pengguna selama pengembangan HafidzQuiz. Dipakai sebagai ingatan proyek: siapa pun (atau sesi berikutnya) yang melanjutkan pengembangan bisa memahami *mengapa* aplikasi dibuat begini.
 
 > **Aturan pemeliharaan:** setiap kali pengguna meminta sesuatu, dokumen ini dan `README.md` diperbarui (permintaan baru dicatat di bagian 11, informasi baru masuk ke bagian yang sesuai, pertanyaan yang terjawab dipindahkan dari bagian 9).
-> Terakhir diperbarui: 8 Desember 2026 (setelah permintaan P34).
+> Terakhir diperbarui: 8 Desember 2026 (setelah permintaan P35).
 
 **Cara membaca:** bagian 1–7 adalah sumber kebenaran dari pengguna. Bagian 8 berisi asumsi Claude yang **belum dikonfirmasi** dan boleh diubah kapan saja. Rujukan `[P#]` mengarah ke riwayat permintaan di bagian 11.
 
@@ -166,6 +166,12 @@ Kursus baru **Morse**. Poin pengguna (P28): rancangan alur belajar; **jawaban bo
 - **Tahap 4b (diimplementasikan di P33)**: Section 4 unit 402 Kunci Tunggal (6 level; satu area ketuk; kalibrasi lima ketukan di awal level 1 lesson 1, satuan tersimpan per pengguna). Total 21 unit, 126 level. Tipe soal platform baru `key` dan `calib` (ketukan mentah, dinilai server lewat hook `judge`); ambang: dah ≥ 2 satuan, huruf ≥ 2,5 satuan, kata ≥ 8 satuan. Kalibrasi gagal tidak mengurangi nyawa. Unit 403-405 belum dibuat.
 - **Tahap 4c (diimplementasikan di P34)**: unit 403 Kirim Kata (6 level), 404 Kirim Pesan (8 level; angka, jam, tanda baca, prosign `<AR>/<SK>/<AS>` tanpa jeda huruf, pesan), 405 Ulasan Kirim (4 level, opsional). Jenis soal `kuncit`/`kuncitd`; ambang 403 [2, 2.3, 6], 404/405 [2, 2.2, 5]; `mrKeyRead` mengenali prosign dari pola persis. Total 24 unit, 144 level.
 - **Perubahan platform**: tipe soal `type`, bidang `audio` dan `optAudio`, pemutar bunyi per course (`Courses.<id>.audio`), gaya tombol putar dan kolom ketik.
+
+### 4.13 Kursus Aksara Jawa [P35]
+Kursus baru **Aksara Jawa**, dirancang agar mesinnya dapat dipakai ulang untuk Aksara Kawi, Bali, dll. (semua abugida). Rancangan awal pengguna: Section 1 aksara nglegena, 2 sandangan, 3 pasangan, 4 angka dan tanda baca, 5 paugeran (perbedaan tata tulis Sriwedari, KBJ, Kawi, dsb.).
+- **Keputusan pengguna**: urutan varga tanpa mahaprana (ka ga ṅa · ca ja ña · ta da na · ṭa ḍa ṇa · pa ba ma · ya ra la wa · ša ṣa sa ha, 23 aksara); transliterasi persis seperti yang ditulis pengguna (ṅ ñ ṭ ḍ ṇ š ṣ); Section 2 sandangan: taling é/è, pĕpĕt ĕ, kĕrĕt hanya sebagai sandangan (krĕ ꦏꦽ), kĕrĕt taruṅ krŏ ꦏꦽꦴ (bukan ꦏꦿꦼꦴ), dirgamutak ꦏꦼꦴ bunyi ŏ, dirgamĕlik ī, dirgamĕndut ū, dirgamuré ꜽ, dirgamuré taruṅ ꜷ; Pasangan dan tanda baca ditunda; aksara murda dan materi lain dari pengguna menyusul; Section 4 angka masuk tahap awal berikutnya; font: coba Noto Sans Javanese dulu, pengguna menyediakan fon khusus bila bermasalah; ŏ belum dibedakan.
+- **Tahap 1 (diimplementasikan di P35)**: mesin `courses/_abugida/` + paket `data/abugida/jawa.json` + Section 1 (unit 101–110, 43 level). Alias ASCII nga/nya/tha/dha diterima (asumsi Claude).
+- **Perubahan platform**: `type` dengan `accept`, `keys`, `cls`; `choice` mode `aks`; font NotoJawa (U+A980–A9DF).
 
 ## 5. Preferensi visual dan referensi
 
@@ -367,6 +373,7 @@ Paket npm `quran-meta` (daftar rub dan halaman mushaf Hafs) dan data hizb dari Q
 | P32 | "Lanjutkan" (tahap 4a) | Section 4 Morse unit 401 (dua tombol) diimplementasikan; tipe soal `send` dan hook `decode`; uji generator/API/browser, dokumentasi |
 | P33 | "Lanjutkan" (402) | Section 4 Morse unit 402 (kunci tunggal, kalibrasi) diimplementasikan; tipe soal `key`/`calib` dan hook `judge`; uji generator (pembaca ketukan), API (validasi, kalibrasi), browser (ketukan pointer) |
 | P34 | "Lanjutkan" (403–405) | Section 4 Morse unit 403 Kirim Kata, 404 Kirim Pesan, 405 Ulasan Kirim diimplementasikan (soal `kuncit`/`kuncitd`, prosign, jeda kata); uji generator (termasuk simulasi ketukan pesan lengkap), API, browser lulus |
+| P35 | "Sekarang coba mulai rancang ke kode proyek." (Aksara Jawa) | Mesin abugida bersama (`courses/_abugida/`, `data/abugida/jawa.json`), kursus `aksarajawa` tahap 1 (Section 1, 10 unit, 43 level), tipe `type` dengan `accept`/`keys`/`cls`, `choice` mode `aks`, font Noto Sans Javanese; uji generator, API, dan UI lulus. Daftar kata (29) dan isi paket perlu ditinjau pemilik. |
 
 ---
 

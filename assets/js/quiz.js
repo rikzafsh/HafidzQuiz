@@ -70,7 +70,7 @@ async function session(unit, level, lesson, juz, kind = 'Thumn', opts = {}) {
     if (q.t === 'choice') {
       let sel = null; ua = () => sel;
       const show = q.tokens ? el('div', { class: 'ayat', dir: 'rtl' }, q.tokens.map((w, i) => [el('span', { class: i === q.mark ? 'mk' : '' }, w), ' ']))
-        : q.show ? (q.ltr ? el('div', { class: 'ctx' }, hintify(q.show)) : el('div', { class: 'ayat', dir: 'rtl' }, q.show)) : '';
+        : q.show ? (q.ltr ? el('div', { class: 'ctx' + (q.cls ? ' ' + q.cls : '') }, hintify(q.show)) : el('div', { class: 'ayat', dir: 'rtl' }, q.show)) : '';
       const os = q.opts.map((o, i) => el('button', { class: 'opt ' + q.mode, dir: q.mode === 'ar' ? 'rtl' : null,
         onclick: () => { sel = o; os.forEach(x => x.classList.remove('sel')); os[i].classList.add('sel'); btn.disabled = false;
           if (q.optAudio) AU()?.play(q.optAudio[i], { slow: slowOn() }).catch(e => toast(e.message)); } },   // opsi bersuara: memilih sekaligus memutar bunyinya
@@ -96,7 +96,10 @@ async function session(unit, level, lesson, juz, kind = 'Thumn', opts = {}) {
       ua = () => inp.value;
       inp.addEventListener('input', () => { inp.value = inp.value.toUpperCase(); btn.disabled = !inp.value.trim(); });
       inp.addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); if (e.repeat) return; if (!inp.value.trim()) ab?.play(); else if (!btn.disabled) btn.click(); });
-      body.replaceChildren(title, ab ? ab.node : '', inp, el('p', { class: 'hint' }, 'Enter memeriksa · Enter pada kolom kosong memutar ulang'));
+      const show = q.show ? el('div', { class: 'ctx' + (q.cls ? ' ' + q.cls : '') }, hintify(q.show)) : '';   // konteks opsional (mis. aksara besar)
+      const kpd = q.keys ? el('div', { class: 'kpd', 'aria-label': 'Huruf khusus' }, q.keys.map(ch => el('button', { type: 'button', onclick: () => {   // papan huruf khusus (ṅ ñ ṭ ...) disisipkan di posisi kursor
+        const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a; inp.value = (inp.value.slice(0, a) + ch + inp.value.slice(b)).toUpperCase(); const p = a + ch.length; inp.setSelectionRange(p, p); inp.dispatchEvent(new Event('input')); inp.focus({ preventScroll: true }); } }, ch))) : '';
+      body.replaceChildren(title, show, ab ? ab.node : '', inp, kpd, el('p', { class: 'hint' }, 'Enter memeriksa · Enter pada kolom kosong memutar ulang'));
       keys = e => { if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) { if (!inp.value.trim()) ab?.play(); else if (!btn.disabled) btn.click(); } } };   // fokus di luar kolom
       setTimeout(() => { inp.focus({ preventScroll: true }); ab?.auto(); }, 300);
     } else if (q.t === 'send') {   // jawaban dikirim dengan tombol (Morse dua tombol): di, dah, huruf berikut, hapus; server yang menerjemahkan dan menilai

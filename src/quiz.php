@@ -4,7 +4,7 @@
 // Soal disimpan di tabel attempts (lengkap dengan kunci jawaban). Browser hanya menerima soal tanpa kunci, mengirim jawaban satu per satu
 // ke 'check', lalu 'finish'. Skor, nyawa, dan waktu dihitung server; browser tidak bisa lagi melaporkan skornya sendiri.
 function publicQuestion(array $q, int $i): array {
-    unset($q['ans'], $q['full']);
+    unset($q['ans'], $q['full'], $q['accept']);
     if ($q['t'] === 'match') {   // id pasangan = kunci jawaban -> dibuang
         $q['left'] = array_map(fn($x) => ['text' => $x['text']], $q['left']);
         $q['right'] = array_map(fn($x) => ['text' => $x['text']], $q['right']);
@@ -61,7 +61,7 @@ function quiz_check(array $u, array $in): array {   // periksa satu jawaban (ata
         $q['full'] = ($ok || $dec['show'] === '' ? '' : 'Kamu kirim ' . $dec['show'] . ' (terbaca: ' . ($dec['text'] === '' ? 'kosong' : $dec['text']) . '). ') . $q['full'];
     } else {
         $ans = $in['answer'] ?? null;
-        $ok = $q['t'] === 'fill' ? ($ans === $q['ans']) : ($q['t'] === 'type' ? (quiz_norm((string)$ans) === quiz_norm($q['ans'])) : ((string)$ans === $q['ans']));   // 'type' = jawaban diketik: huruf besar, tanpa spasi
+        $ok = $q['t'] === 'fill' ? ($ans === $q['ans']) : ($q['t'] === 'type' ? in_array(quiz_norm((string)$ans), array_map('quiz_norm', array_merge([$q['ans']], $q['accept'] ?? [])), true) : ((string)$ans === $q['ans']));   // 'type' = jawaban diketik: huruf besar, tanpa spasi
         $s['tries']++; $s['ua'] = is_string($ans) ? mb_substr($ans, 0, 200) : $ans; $s['last'] = $ok;
         if ($ok) $s['done'] = true; else { $s['miss'] = true; $hearts--; }
     }

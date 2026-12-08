@@ -1,0 +1,410 @@
+{
+ "id": "jawa",
+ "name": "Aksara Jawa",
+ "sections": {
+  "1": {
+   "name": "Aksara Nglegena"
+  }
+ },
+ "aksara": [
+  {
+   "c": "ꦏ",
+   "t": "ka"
+  },
+  {
+   "c": "ꦒ",
+   "t": "ga"
+  },
+  {
+   "c": "ꦔ",
+   "t": "ṅa"
+  },
+  {
+   "c": "ꦕ",
+   "t": "ca"
+  },
+  {
+   "c": "ꦗ",
+   "t": "ja"
+  },
+  {
+   "c": "ꦚ",
+   "t": "ña"
+  },
+  {
+   "c": "ꦠ",
+   "t": "ta"
+  },
+  {
+   "c": "ꦢ",
+   "t": "da"
+  },
+  {
+   "c": "ꦤ",
+   "t": "na"
+  },
+  {
+   "c": "ꦛ",
+   "t": "ṭa"
+  },
+  {
+   "c": "ꦝ",
+   "t": "ḍa"
+  },
+  {
+   "c": "ꦟ",
+   "t": "ṇa"
+  },
+  {
+   "c": "ꦥ",
+   "t": "pa"
+  },
+  {
+   "c": "ꦧ",
+   "t": "ba"
+  },
+  {
+   "c": "ꦩ",
+   "t": "ma"
+  },
+  {
+   "c": "ꦪ",
+   "t": "ya"
+  },
+  {
+   "c": "ꦫ",
+   "t": "ra"
+  },
+  {
+   "c": "ꦭ",
+   "t": "la"
+  },
+  {
+   "c": "ꦮ",
+   "t": "wa"
+  },
+  {
+   "c": "ꦯ",
+   "t": "ša"
+  },
+  {
+   "c": "ꦰ",
+   "t": "ṣa"
+  },
+  {
+   "c": "ꦱ",
+   "t": "sa"
+  },
+  {
+   "c": "ꦲ",
+   "t": "ha"
+  }
+ ],
+ "units": {
+  "101": {
+   "kind": "baris",
+   "name": "Baris ka",
+   "levels": 4,
+   "sub": "Aksara pertama",
+   "items": [
+    "ka",
+    "ga",
+    "ṅa"
+   ],
+   "cls": 6
+  },
+  "102": {
+   "kind": "baris",
+   "name": "Baris ca",
+   "levels": 4,
+   "sub": "Tiga aksara berikutnya",
+   "items": [
+    "ca",
+    "ja",
+    "ña"
+   ],
+   "cls": 1
+  },
+  "103": {
+   "kind": "baris",
+   "name": "Baris ta",
+   "levels": 4,
+   "sub": "Ta, da, na",
+   "items": [
+    "ta",
+    "da",
+    "na"
+   ],
+   "cls": 2
+  },
+  "104": {
+   "kind": "baris",
+   "name": "Baris ṭa",
+   "levels": 4,
+   "sub": "Bentuk Sanskerta: ṭa, ḍa, ṇa",
+   "items": [
+    "ṭa",
+    "ḍa",
+    "ṇa"
+   ],
+   "cls": 4
+  },
+  "105": {
+   "kind": "baris",
+   "name": "Baris pa",
+   "levels": 4,
+   "sub": "Pa, ba, ma",
+   "items": [
+    "pa",
+    "ba",
+    "ma"
+   ],
+   "cls": 5
+  },
+  "106": {
+   "kind": "baris",
+   "name": "Baris ya",
+   "levels": 5,
+   "sub": "Ya, ra, la, wa",
+   "items": [
+    "ya",
+    "ra",
+    "la",
+    "wa"
+   ],
+   "cls": 7
+  },
+  "107": {
+   "kind": "baris",
+   "name": "Baris ša",
+   "levels": 5,
+   "sub": "Bentuk Sanskerta: ša, ṣa, sa, ha",
+   "items": [
+    "ša",
+    "ṣa",
+    "sa",
+    "ha"
+   ],
+   "cls": 8
+  },
+  "108": {
+   "kind": "mirip",
+   "name": "Mirip tapi Beda",
+   "levels": 4,
+   "sub": "Aksara yang mudah tertukar",
+   "cls": 10
+  },
+  "109": {
+   "kind": "kata",
+   "name": "Kata Nglegena",
+   "levels": 5,
+   "sub": "Membaca kata dari aksara dasar",
+   "cls": 3
+  },
+  "110": {
+   "kind": "ulasan",
+   "name": "Ulasan Aksara",
+   "levels": 4,
+   "sub": "Opsional: seluruh aksara dasar",
+   "cls": 9
+  }
+ },
+ "mirip": [
+  [
+   "ta",
+   "ṭa"
+  ],
+  [
+   "da",
+   "ḍa"
+  ],
+  [
+   "na",
+   "ṇa"
+  ],
+  [
+   "sa",
+   "ṣa",
+   "ša"
+  ],
+  [
+   "pa",
+   "ba"
+  ],
+  [
+   "ma",
+   "ha"
+  ],
+  [
+   "ga",
+   "ṅa"
+  ],
+  [
+   "ca",
+   "ja",
+   "ña"
+  ]
+ ],
+ "alias": {
+  "ṅa": [
+   "nga"
+  ],
+  "ña": [
+   "nya"
+  ],
+  "ṭa": [
+   "tha"
+  ],
+  "ḍa": [
+   "dha"
+  ]
+ },
+ "keys": [
+  "ṅ",
+  "ñ",
+  "ṭ",
+  "ḍ",
+  "ṇ",
+  "š",
+  "ṣ"
+ ],
+ "kata": [
+  [
+   "kaca",
+   "ꦏꦕ"
+  ],
+  [
+   "mata",
+   "ꦩꦠ"
+  ],
+  [
+   "rama",
+   "ꦫꦩ"
+  ],
+  [
+   "nama",
+   "ꦤꦩ"
+  ],
+  [
+   "sapa",
+   "ꦱꦥ"
+  ],
+  [
+   "bapa",
+   "ꦧꦥ"
+  ],
+  [
+   "raja",
+   "ꦫꦗ"
+  ],
+  [
+   "lara",
+   "ꦭꦫ"
+  ],
+  [
+   "cara",
+   "ꦕꦫ"
+  ],
+  [
+   "laba",
+   "ꦭꦧ"
+  ],
+  [
+   "jala",
+   "ꦗꦭ"
+  ],
+  [
+   "pala",
+   "ꦥꦭ"
+  ],
+  [
+   "dara",
+   "ꦢꦫ"
+  ],
+  [
+   "rata",
+   "ꦫꦠ"
+  ],
+  [
+   "nata",
+   "ꦤꦠ"
+  ],
+  [
+   "kala",
+   "ꦏꦭ"
+  ],
+  [
+   "kana",
+   "ꦏꦤ"
+  ],
+  [
+   "tapa",
+   "ꦠꦥ"
+  ],
+  [
+   "jaya",
+   "ꦗꦪ"
+  ],
+  [
+   "daya",
+   "ꦢꦪ"
+  ],
+  [
+   "maya",
+   "ꦩꦪ"
+  ],
+  [
+   "raya",
+   "ꦫꦪ"
+  ],
+  [
+   "wana",
+   "ꦮꦤ"
+  ],
+  [
+   "hana",
+   "ꦲꦤ"
+  ],
+  [
+   "yama",
+   "ꦪꦩ"
+  ],
+  [
+   "maka",
+   "ꦩꦏ"
+  ],
+  [
+   "dana",
+   "ꦢꦤ"
+  ],
+  [
+   "dada",
+   "ꦢꦢ"
+  ],
+  [
+   "baya",
+   "ꦧꦪ"
+  ]
+ ],
+ "tips": {
+  "101": [
+   "Setiap aksara dasar dibaca dengan vokal a: ꦏ dibaca ka.",
+   "Aksara dibaca dari kiri ke kanan, tanpa spasi antarkata."
+  ],
+  "104": [
+   "Tiga aksara ini dipakai terutama untuk bunyi dari bahasa Sanskerta dan Kawi; bentuknya mirip ta, da, dan na.",
+   "Dibaca ṭa, ḍa, ṇa; di jawaban ketik boleh juga tha dan dha untuk ṭa dan ḍa."
+  ],
+  "107": [
+   "ꦯ (ša) dan ꦰ (ṣa) mirip ꦱ (sa); perhatikan perbedaan bentuknya.",
+   "ꦲ (ha) menutup deretan aksara dasar."
+  ]
+ },
+ "glossary": {
+  "nglegena": "Aksara dasar tanpa sandhangan; tiap aksara dibaca dengan vokal a.",
+  "varga": "Kelompok aksara menurut tempat bunyinya (ka ga ṅa, ca ja ña, dan seterusnya).",
+  "vokal inheren": "Vokal a yang melekat pada setiap aksara dasar; ꦏ dibaca ka, bukan k.",
+  "abugida": "Sistem tulisan yang tiap hurufnya membawa satu vokal bawaan; vokal lain ditandai dengan tanda tambahan.",
+  "aksara": "Huruf dalam tulisan Jawa dan sistem sejenisnya."
+ }
+}

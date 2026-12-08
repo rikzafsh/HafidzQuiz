@@ -10,7 +10,7 @@ Aplikasi web berbentuk kuis ala Duolingo untuk **menghafal Al-Qur'an**. Responsi
 ## Daftar isi
 
 1. [Fitur](#fitur)
-2. [Kursus (multi-course)](#kursus-multi-course) — termasuk [Pawukon](#kursus-pawukon), [Morse](#kursus-morse), dan pencapaian lintas kursus
+2. [Kursus (multi-course)](#kursus-multi-course) — termasuk [Pawukon](#kursus-pawukon), [Morse](#kursus-morse), [Aksara Jawa](#kursus-aksara-jawa), dan pencapaian lintas kursus
 3. [Struktur belajar](#struktur-belajar) — kursus Tahfidz
 4. [Jenis soal](#jenis-soal)
 5. [Hadiah, nyawa, dan aturan skor](#hadiah-nyawa-dan-aturan-skor)
@@ -143,6 +143,16 @@ Kursus `morse` (id `morse`, kategori `sandi` dan `keterampilan`) melatih **telin
 
 ---
 
+## Kursus Aksara Jawa
+
+Kursus `aksarajawa` (id `aksarajawa`, kategori `budaya` dan `keterampilan`, warna #c8553d) mengajarkan aksara Hanacaraka. Dibangun di atas **mesin abugida** yang dipakai ulang (`courses/_abugida/`, tanpa `course.php` sehingga tidak terdaftar sebagai kursus): data aksara, unit, kata, alias, dan papan huruf ada di `data/abugida/<paket>.json`; kursus baru (Kawi, Bali, dll.) cukup membuat manifest kecil, pembungkus `abInit('<id>','<paket>')`, dan konfigurasi JS `abugidaCourse({...})`.
+
+- **Tahap 1 (Section 1 "Aksara Nglegena")**: 10 unit, 43 level, 23 aksara urut varga (ka ga ṅa · ca ja ña · ta da na · ṭa ḍa ṇa · pa ba ma · ya ra la wa · ša ṣa sa ha, tanpa mahaprana). Unit inti 101–107 (baris), 108 Mirip tapi Beda (pasangan aksara serupa), 109 Kata Nglegena (29 kata, perlu ditinjau pemilik), 110 Ulasan Aksara (opsional).
+- **Transliterasi** sesuai arahan pemilik (ṅ ñ ṭ ḍ ṇ š ṣ). Jawaban ketik juga menerima alias ASCII (nga, nya, tha, dha). Soal ketik menampilkan papan huruf khusus.
+- **Soal**: `a2l` (aksara → pilih bacaan), `l2a` (bacaan → pilih aksara), `ketik`, `pasang`, soal kata. Aturan umum sama dengan kursus lain (4 lesson per level, ujian 15 soal ≥80%, tes lompat 25 soal, chest).
+- **Font**: Noto Sans Javanese (berkas woff2 400 dan 700 di `assets/fonts/`, lisensi OFL disertakan), dimuat hanya untuk rentang U+A980–A9DF. Bila ada masalah tampilan, pemilik akan menyediakan fon khusus.
+- **Menyusul**: Section 2 sandangan (tipe soal `tile` baru), Section 4 angka, Section 3 pasangan dan tanda baca (ditunda), aksara swara/murda/rékan, paugeran. Pembedaan ŏ (kĕrĕt taruṅ dan dirgamutak) belum dilakukan (krŏ hanya ꦏꦽꦴ).
+
 ## Struktur belajar
 
 > Bagian ini sampai **Mushaf** menjelaskan kursus **Tahfidz**.
@@ -225,6 +235,12 @@ Selain `choice`, `fill`, dan `match`, platform mengenal:
 
 - **`type`**: jawaban diketik. Server membandingkan `quiz_norm(jawaban)` (huruf besar, semua spasi dibuang) dengan `quiz_norm(ans)`. Klien menampilkan kolom ketik besar; Enter memeriksa.
 - **Soal bersuara**: `choice` dan `type` boleh memuat `audio: {ev: [[mulai_ms, durasi_ms], ...], total, max?}`. Klien menampilkan tombol Putar dan Lambat (dan sisa putaran bila `max` ada) dan memutar bunyinya lewat `Courses.<id>.audio.play`. `choice` boleh memuat `optAudio` (satu jadwal per opsi): memilih opsi memutar bunyinya.
+
+### Tambahan soal untuk abugida (course Aksara Jawa)
+
+- **`type` dengan `accept`**: larik jawaban alternatif yang diterima (setelah `quiz_norm`); larik dibuang sebelum dikirim ke klien. Bentuk NFD dari jawaban baku ikut diterima.
+- **`keys`**: larik huruf khusus yang ditampilkan sebagai papan huruf di bawah kolom ketik; **`cls`**: kelas CSS pada konteks (mis. `big` untuk aksara besar).
+- **`choice` mode `aks`**: opsi berupa aksara (`.opts.aks`).
 
 ### Keyboard
 
@@ -565,6 +581,8 @@ Multi-kursus diuji dengan database format lama (migrasi tanpa kehilangan data), 
 Pawukon diuji dengan `courses/pawukon/tools/uji_soal.php` (±23.000 soal per putaran (termasuk uji jendela wuku); tiap jawaban dihitung ulang dengan simulasi hari demi hari; opsi dan pasangan tidak ganda; tidak ada soal kembar dalam satu sesi), uji API lengkap (buka-kunci berurutan dan ditegakkan di server, level 1 sampai ujian akhir semua unit, ujian <80% gagal, chest 4/7/10 sekali per chest, penguncian Section 2 sampai Section 1 selesai, tes lompat di Section 2, batas angka soal hari (selisih ≤ 4 siklus + sisa; selapan 35a ± b), tes lompat berhasil dan gagal, unit ulasan, penghitung kategori, migrasi dari database format lama), regresi Tahfidz (dengan ayat tiruan), dan alur browser di layar 390px dan 1100px (daftar, tambah kursus, peta, pengantar, soal, hasil, profil, hint hover dan ketuk).
 
 Morse diuji dengan `courses/morse/tools/uji_soal.php` (±50.000 soal per putaran, termasuk Section 2 dan 3 (prosign diperiksa lewat tabel pola terpisah, pesan dan percakapan radio dibandingkan dengan bank): format jam/tanggal/telepon divalidasi ulang, kalimat bertanda baca, dekoder memahami jeda kata; **bunyi diterjemahkan balik** oleh dekoder bebas dari jadwal dan dibandingkan dengan jawaban; tabel pola ITU diketik ulang terpisah; kecepatan efektif Farnsworth dihitung ulang dari jadwal untuk 5, 7, 9, 11, dan 18 wpm; huruf soal hanya dari huruf yang sudah dipelajari; batas 3 putaran hanya pada ujian dan tes lompat); uji API (buka-kunci, 403/404 dari server, kunci jawaban tidak bocor, jawaban ketikan huruf kecil dan berspasi diterima, chest, ujian, tes lompat, ulasan, profil) dan uji browser (HP 390 px dan PC; `AudioContext` dipalsukan sehingga jadwal nada, tombol Putar/Lambat/spasi, batas putaran, dan kolom ketik terverifikasi). Belum diuji: bunyi di speaker atau earphone sungguhan (kenyamanan nada dan jeda) dan perangkat iOS.
+
+Aksara Jawa diuji dengan `courses/aksarajawa/tools/uji_soal.php` (tabel acuan mandiri; keutuhan paket, semua jenis soal, alias dan NFD, batas pasangan per lesson), skrip API (`integrasi_aksara.py`: katalog, kunci, tes lompat, penyelesaian, profil, isolasi pengguna) dan uji UI Playwright (`ui_aksara.py`, 390 dan 1100 px, tampilan aksara dan papan huruf). Belum diuji: tampilan font di Android/iOS asli.
 
 Belum diuji: data ayat asli lengkap (114 surah) di dalam aplikasi, seret-lepas di layar sentuh asli, Safari dan Firefox, serta hosting sebenarnya.
 

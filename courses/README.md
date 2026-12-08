@@ -116,6 +116,8 @@ Pasangan benar bila `left[l].id === right[r].id` (id harus tipe sama; gunakan in
 ```
 Server membandingkan `quiz_norm(jawaban) === quiz_norm(ans)` (huruf besar, semua spasi dibuang). Klien menampilkan kolom ketik; Enter memeriksa.
 
+Opsional pada `type`: `'accept'=>['NGA','NYA']` (jawaban alternatif yang juga benar, dibandingkan setelah `quiz_norm`; **tidak dikirim ke klien**), `'keys'=>['ṅ','ñ']` (papan huruf khusus di bawah kolom ketik), `'show'` (konteks yang ditampilkan di atas kolom ketik). `choice` dan `type` menerima `'cls'=>'big'` (konteks besar untuk aksara) dan `choice` mode `'aks'` (opsi beraksara). Mesin bersama untuk aksara abugida ada di `courses/_abugida/` (lihat README utama, bagian Kursus Aksara Jawa).
+
 **Soal bersuara** (opsional pada `choice` dan `type`): `'audio' => ['ev' => [[mulai_ms, durasi_ms], ...], 'total' => ms, 'max' => 3]`. Klien menampilkan tombol Putar dan Lambat dan (bila `max` ada) sisa putaran, lalu memutar lewat `Courses.<id>.audio.play(spec, {slow})`. `choice` boleh memuat `'optAudio' => [spec, spec, ...]` (satu per opsi); memilih opsi memutar bunyinya. Jangan menaruh jawaban dalam bentuk teks pada `audio`.
 
 ### Hook `finish`
